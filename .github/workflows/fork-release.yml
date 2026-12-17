@@ -32,6 +32,20 @@ jobs:
         with:
           dotnet-version: 10.0.404
 
+      - name: Pre-pass (lets restore rewrite lock files, then commit them on the runner only)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          .\scripts\publish-aot-retail.ps1 -Platform x64
+          Write-Host "pre-pass exit: $LASTEXITCODE"
+
+      - name: Commit regenerated lock files locally (runner only, never pushed)
+        shell: pwsh
+        run: |
+          git status --porcelain
+          git -c user.name=runner -c user.email=runner@localhost commit -a -m "runner: regenerated lock files" --allow-empty
+          git status --porcelain
+
       - name: Publish Native AOT payload
         shell: pwsh
         run: |
@@ -40,9 +54,10 @@ jobs:
           }
           catch {
             $msg = "EXCEPTION: " + ($_ | Out-String)
+            $msg += "`n--- git status ---`n" + ((git status --porcelain=v1 --untracked-files=all | Select-Object -First 40) -join "`n")
             $log = '.artifacts\aot-retail\win-x64\publish.log'
             if (Test-Path $log) {
-              $msg += "`n--- publish.log tail ---`n" + ((Get-Content $log -Tail 60) -join "`n")
+              $msg += "`n--- publish.log tail ---`n" + ((Get-Content $log -Tail 40) -join "`n")
             }
             $msg = $msg.Replace('%','%25').Replace("`r",'').Replace("`n",'%0A')
             if ($msg.Length -gt 6000) { $msg = $msg.Substring(0, 6000) }

@@ -34,7 +34,21 @@ jobs:
 
       - name: Publish Native AOT payload
         shell: pwsh
-        run: .\scripts\publish-aot-retail.ps1 -Platform x64
+        run: |
+          try {
+            .\scripts\publish-aot-retail.ps1 -Platform x64
+          }
+          catch {
+            $msg = "EXCEPTION: " + ($_ | Out-String)
+            $log = '.artifacts\aot-retail\win-x64\publish.log'
+            if (Test-Path $log) {
+              $msg += "`n--- publish.log tail ---`n" + ((Get-Content $log -Tail 60) -join "`n")
+            }
+            $msg = $msg.Replace('%','%25').Replace("`r",'').Replace("`n",'%0A')
+            if ($msg.Length -gt 6000) { $msg = $msg.Substring(0, 6000) }
+            Write-Host "::error title=publish-aot-retail failed::$msg"
+            throw
+          }
 
       - name: Compile installer (unsigned)
         shell: pwsh

@@ -95,6 +95,9 @@ public sealed partial class GroupNavigationSettingsViewModel : ObservableObject
             [
                 WidgetGroupNavigationStyles.Tabs,
                 WidgetGroupNavigationStyles.EqualTabs,
+                WidgetGroupNavigationStyles.TabsBottom,
+                WidgetGroupNavigationStyles.TabsLeft,
+                WidgetGroupNavigationStyles.TabsRight,
                 WidgetGroupNavigationStyles.Stack
             ];
             _cachedNavigationStyleNames ??= values

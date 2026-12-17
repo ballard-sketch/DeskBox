@@ -169,7 +169,8 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         panel.Children.Add(_categoriesBox);
         panel.Children.Add(categoriesHint);
         panel.Children.Add(_groupTabsBox);
-        panel.Children.Add(_hideDesktopBox);
+        // Double-click-to-hide-desktop was removed (Windows has it built in).
+        _hideDesktopBox.IsChecked = false;
         panel.Children.Add(_organizeButton);
         panel.Children.Add(secondaryRow);
         panel.Children.Add(statusRow);
@@ -241,7 +242,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
 
     private void SavePreferences()
     {
-        bool hide = _hideDesktopBox.IsChecked == true;
+        bool hide = false;
         AiOrganizeSettingsStore.Current.Update(
             ParseCategories(),
             _groupTabsBox.IsChecked == true,

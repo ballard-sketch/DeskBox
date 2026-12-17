@@ -86,6 +86,15 @@ internal static class WidgetGroupMenuBuilder
             WidgetGroupNavigationStyles.EqualTabs,
             GetNavigationName(WidgetGroupNavigationStyles.EqualTabs));
         AddNavigationItem(
+            WidgetGroupNavigationStyles.TabsBottom,
+            GetNavigationName(WidgetGroupNavigationStyles.TabsBottom));
+        AddNavigationItem(
+            WidgetGroupNavigationStyles.TabsLeft,
+            GetNavigationName(WidgetGroupNavigationStyles.TabsLeft));
+        AddNavigationItem(
+            WidgetGroupNavigationStyles.TabsRight,
+            GetNavigationName(WidgetGroupNavigationStyles.TabsRight));
+        AddNavigationItem(
             WidgetGroupNavigationStyles.Stack,
             GetNavigationName(WidgetGroupNavigationStyles.Stack));
         groupControlMenu.Items.Add(navigationMenu);
@@ -253,6 +262,12 @@ internal static class WidgetGroupMenuBuilder
                     localizationService.T("Widget.Group.Navigation.Tabs"),
                 WidgetGroupNavigationStyles.EqualTabs =>
                     localizationService.T("Widget.Group.Navigation.EqualTabs"),
+                WidgetGroupNavigationStyles.TabsBottom =>
+                    localizationService.T("Widget.Group.Navigation.TabsBottom"),
+                WidgetGroupNavigationStyles.TabsLeft =>
+                    localizationService.T("Widget.Group.Navigation.TabsLeft"),
+                WidgetGroupNavigationStyles.TabsRight =>
+                    localizationService.T("Widget.Group.Navigation.TabsRight"),
                 WidgetGroupNavigationStyles.Stack =>
                     localizationService.T("Widget.Group.Navigation.Stack"),
                 _ => localizationService.T("Widget.Group.Navigation.Stack")

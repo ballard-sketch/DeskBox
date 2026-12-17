@@ -569,6 +569,17 @@ public sealed partial class AppearanceSettingsViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// One-click "wallpaper shows through" preset: solid material with fully
+    /// transparent background, so the desktop wallpaper is visible behind
+    /// the widgets.
+    /// </summary>
+    public void ApplyWallpaperThroughPreset()
+    {
+        MaterialType = WidgetMaterialKinds.Solid;
+        WidgetTransparency = 1.0;
+    }
+
     public string WidgetOpacityValueText =>
         $"{Math.Round((1.0 - _widgetOpacity) * 100):0}%";
 

@@ -19,7 +19,49 @@ public sealed partial class WidgetManager
         IReadOnlyList<string> MemberIds,
         string ActiveMemberId);
 
+    /// <summary>Placement fields of one widget captured before the explode layout rewrites them.</summary>
+    private sealed record WidgetPlacementSnapshot(
+        double X,
+        double Y,
+        double Width,
+        double Height,
+        int BoundsCoordinateVersion,
+        string? PositionAnchor,
+        double PositionMarginX,
+        double PositionMarginY,
+        string? PositionMonitorKey,
+        string? PositionMonitorDeviceName,
+        string? PositionMonitorStableId,
+        bool? PositionMonitorWasPrimary,
+        DateTimeOffset? LastUserPlacementUtc,
+        string? LastUserPlacementTopologyKey);
+
     private List<ExplodedGroupSnapshot>? _explodedGroups;
+    private Dictionary<string, WidgetPlacementSnapshot>? _explodedPlacements;
+
+    private static WidgetPlacementSnapshot CapturePlacement(WidgetConfig c) => new(
+        c.X, c.Y, c.Width, c.Height, c.BoundsCoordinateVersion, c.PositionAnchor,
+        c.PositionMarginX, c.PositionMarginY, c.PositionMonitorKey,
+        c.PositionMonitorDeviceName, c.PositionMonitorStableId, c.PositionMonitorWasPrimary,
+        c.LastUserPlacementUtc, c.LastUserPlacementTopologyKey);
+
+    private static void ApplyPlacement(WidgetConfig c, WidgetPlacementSnapshot s)
+    {
+        c.X = s.X;
+        c.Y = s.Y;
+        c.Width = s.Width;
+        c.Height = s.Height;
+        c.BoundsCoordinateVersion = s.BoundsCoordinateVersion;
+        c.PositionAnchor = s.PositionAnchor;
+        c.PositionMarginX = s.PositionMarginX;
+        c.PositionMarginY = s.PositionMarginY;
+        c.PositionMonitorKey = s.PositionMonitorKey;
+        c.PositionMonitorDeviceName = s.PositionMonitorDeviceName;
+        c.PositionMonitorStableId = s.PositionMonitorStableId;
+        c.PositionMonitorWasPrimary = s.PositionMonitorWasPrimary;
+        c.LastUserPlacementUtc = s.LastUserPlacementUtc;
+        c.LastUserPlacementTopologyKey = s.LastUserPlacementTopologyKey;
+    }
 
     public bool AreWidgetGroupsExploded => _explodedGroups is { Count: > 0 };
 
@@ -51,6 +93,17 @@ public sealed partial class WidgetManager
             return 0;
         }
 
+        // Remember where every member sat so gathering restores the original
+        // group position and size instead of the exploded grid slot.
+        var placements = new Dictionary<string, WidgetPlacementSnapshot>(StringComparer.Ordinal);
+        foreach (string id in snapshots.SelectMany(snapshot => snapshot.MemberIds))
+        {
+            if (FindConfig(id) is { } memberConfig)
+            {
+                placements[id] = CapturePlacement(memberConfig);
+            }
+        }
+
         if (!await DissolveAllWidgetGroupsAsync())
         {
             App.Log("[Explode] Could not dissolve every widget group.");
@@ -58,6 +111,7 @@ public sealed partial class WidgetManager
         }
 
         _explodedGroups = snapshots;
+        _explodedPlacements = placements;
         List<string> memberIds = snapshots.SelectMany(snapshot => snapshot.MemberIds).ToList();
         ArrangeExplodedWidgets(memberIds);
         App.Log($"[Explode] Exploded groups={snapshots.Count} widgets={memberIds.Count}");
@@ -79,6 +133,28 @@ public sealed partial class WidgetManager
         }
 
         _explodedGroups = null;
+        Dictionary<string, WidgetPlacementSnapshot>? placements = _explodedPlacements;
+        _explodedPlacements = null;
+        if (placements is not null)
+        {
+            foreach ((string id, WidgetPlacementSnapshot placement) in placements)
+            {
+                if (FindConfig(id) is { } config && !IsDeleted(id))
+                {
+                    ApplyPlacement(config, placement);
+                }
+            }
+
+            _settingsService.SaveDebounced();
+            foreach (string id in placements.Keys)
+            {
+                if (_contentWidgets.TryGetValue(id, out ContentWidgetWindow? window))
+                {
+                    _ = window.TryRestoreBoundsForDisplayTopology();
+                }
+            }
+        }
+
         int rebuilt = 0;
         foreach (ExplodedGroupSnapshot snapshot in snapshots)
         {
@@ -92,11 +168,18 @@ public sealed partial class WidgetManager
 
             try
             {
-                string anchorId = liveIds[0];
+                // Merge into the originally active member: it carries the
+                // group's original geometry.
+                string anchorId = liveIds.Contains(snapshot.ActiveMemberId, StringComparer.Ordinal)
+                    ? snapshot.ActiveMemberId
+                    : liveIds[0];
                 bool merged = false;
-                for (int index = 1; index < liveIds.Count; index++)
+                foreach (string memberId in liveIds)
                 {
-                    merged |= await MergeWidgetsAsync(liveIds[index], anchorId);
+                    if (!string.Equals(memberId, anchorId, StringComparison.Ordinal))
+                    {
+                        merged |= await MergeWidgetsAsync(memberId, anchorId);
+                    }
                 }
 
                 if (merged)

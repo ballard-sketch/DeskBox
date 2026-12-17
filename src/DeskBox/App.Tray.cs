@@ -921,14 +921,6 @@ public partial class App
             return;
         }
 
-        if (AiOrganizeSettingsStore.Current.DoubleClickHidesDesktop)
-        {
-            Log("[DesktopDoubleClick] Matched blank desktop sequence action=toggle-desktop-icons");
-            await Task.Yield();
-            ToggleDesktopIconsFromDoubleClick();
-            return;
-        }
-
         Log("[DesktopDoubleClick] Matched blank desktop sequence action=toggle");
         await ToggleTrayWidgetsAsync("desktop-double-click");
     }

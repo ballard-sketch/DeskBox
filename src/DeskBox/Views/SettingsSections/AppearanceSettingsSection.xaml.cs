@@ -52,6 +52,14 @@ public sealed partial class AppearanceSettingsSection : UserControl
         editor.NotifyAccentPresetPicked(AccentColorHelper.ToHex(color));
     }
 
+    private void WallpaperThroughPresetButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is AppearanceSettingsViewModel editor)
+        {
+            editor.ApplyWallpaperThroughPreset();
+        }
+    }
+
     private void ChooseWidgetBackgroundImage_Click(object sender, RoutedEventArgs e) =>
         ChooseBackgroundImageRequested?.Invoke(sender, e);
 

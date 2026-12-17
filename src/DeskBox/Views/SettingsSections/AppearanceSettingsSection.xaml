@@ -147,6 +147,16 @@
                 <toolkit:SettingsExpander.Items>
                     <toolkit:SettingsCard
                         HorizontalContentAlignment="Right"
+                        svc:Localized.DescriptionKey="Settings.WallpaperThrough.Description"
+                        svc:Localized.HeaderKey="Settings.WallpaperThrough.Title">
+                        <Button
+                            Click="WallpaperThroughPresetButton_Click"
+                            Style="{StaticResource ActionButtonStyle}"
+                            svc:Localized.Key="Settings.WallpaperThrough.Apply" />
+                    </toolkit:SettingsCard>
+
+                    <toolkit:SettingsCard
+                        HorizontalContentAlignment="Right"
                         IsEnabled="{Binding ShowOpacitySlider}"
                         svc:Localized.DescriptionKey="Settings.Opacity.Description"
                         svc:Localized.HeaderKey="Settings.Opacity.Title"

@@ -364,6 +364,9 @@ public partial class SettingsViewModel
                     CurrentGroupDefaultNavigationStyle()))),
             new(WidgetGroupNavigationStyles.Tabs, T("Settings.WidgetGroupNavigation.Tabs")),
             new(WidgetGroupNavigationStyles.EqualTabs, T("Settings.WidgetGroupNavigation.EqualTabs")),
+            new(WidgetGroupNavigationStyles.TabsBottom, T("Settings.WidgetGroupNavigation.TabsBottom")),
+            new(WidgetGroupNavigationStyles.TabsLeft, T("Settings.WidgetGroupNavigation.TabsLeft")),
+            new(WidgetGroupNavigationStyles.TabsRight, T("Settings.WidgetGroupNavigation.TabsRight")),
             new(WidgetGroupNavigationStyles.Stack, T("Settings.WidgetGroupNavigation.Stack"))
         ]);
 
@@ -461,6 +464,12 @@ public partial class SettingsViewModel
                 T("Settings.WidgetGroupNavigation.Tabs"),
             WidgetGroupNavigationStyles.EqualTabs =>
                 T("Settings.WidgetGroupNavigation.EqualTabs"),
+            WidgetGroupNavigationStyles.TabsBottom =>
+                T("Settings.WidgetGroupNavigation.TabsBottom"),
+            WidgetGroupNavigationStyles.TabsLeft =>
+                T("Settings.WidgetGroupNavigation.TabsLeft"),
+            WidgetGroupNavigationStyles.TabsRight =>
+                T("Settings.WidgetGroupNavigation.TabsRight"),
             WidgetGroupNavigationStyles.Stack =>
                 T("Settings.WidgetGroupNavigation.Stack"),
             _ => T("Settings.WidgetGroupNavigation.Stack")

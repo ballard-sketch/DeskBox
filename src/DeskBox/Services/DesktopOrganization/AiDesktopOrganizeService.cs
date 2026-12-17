@@ -70,6 +70,23 @@ public sealed class AiDesktopOrganizeService
                 includeSlowItems: false,
                 cancellationToken);
 
+            // The default plan leaves the public desktop, folders and anything
+            // past the quick-batch limit on the desktop. A one-button AI
+            // organization must not strand icons, so opt all of them in.
+            string[] optInPaths = (basePlan.SourceItems.Count > 0
+                    ? basePlan.SourceItems
+                    : basePlan.Targets.SelectMany(target => target.Items).Concat(basePlan.ExcludedItems))
+                .Where(item => item.ExclusionReason is
+                    DesktopOrganizationExclusionReason.Folder or
+                    DesktopOrganizationExclusionReason.BatchLimit)
+                .Select(item => item.SourcePath)
+                .ToArray();
+            basePlan = _coordinator.CreatePreviewPlanWithOptionalItems(
+                basePlan,
+                optInPaths,
+                includePersonalDesktop: true,
+                includePublicDesktop: true);
+
             // Items already routed to an existing widget by the user's own
             // rules keep their destination; only the items that would create
             // brand-new widgets are re-bucketed by the AI.
@@ -87,7 +104,13 @@ public sealed class AiDesktopOrganizeService
                     _localizationService.T("AiOrganize.Result.Nothing"));
             }
 
-            List<string> categories = NormalizeCategoryNames(userCategories);
+            // Incremental mode: when earlier organizations already produced
+            // category widgets, new icons are only sorted into those.
+            Dictionary<string, WidgetConfig> existingByName =
+                FindExistingOrganizedWidgets(basePlan.StorageRootPath);
+            List<string> categories = existingByName.Count > 0
+                ? existingByName.Keys.ToList()
+                : NormalizeCategoryNames(userCategories);
             bool usedAi = false;
             string? aiError = null;
             List<AiCategoryBucket>? buckets = null;
@@ -103,7 +126,7 @@ public sealed class AiDesktopOrganizeService
             }
 
             List<DesktopOrganizationTargetPlan> newTargets = usedAi
-                ? BuildAiTargets(basePlan, buckets!)
+                ? BuildAiTargets(basePlan, buckets!, existingByName)
                 : basePlan.Targets.Where(target => target.CreatesWidget).ToList();
 
             var plan = new DesktopOrganizationPlan
@@ -140,7 +163,8 @@ public sealed class AiDesktopOrganizeService
             if (groupIntoTabs)
             {
                 grouped = await TryGroupIntoTabsAsync(
-                    execution.CreatedWidgets.Select(widget => widget.Id).ToList());
+                    execution.CreatedWidgets.Select(widget => widget.Id).ToList(),
+                    existingByName.Values.Select(widget => widget.Id).ToList());
             }
 
             int moved = execution.CompletedItems.Count;
@@ -221,7 +245,7 @@ public sealed class AiDesktopOrganizeService
         sb.Append("- Use at most ").Append(MaxCategories).AppendLine(" categories. Category names are short (max 12 characters), folder-safe, and written in the same language as the user's categories or file names (Chinese file names -> Chinese names).");
         if (userCategories.Count > 0)
         {
-            sb.AppendLine("- The user defined their own categories. Use ONLY these category names, exactly as written:");
+            sb.AppendLine("- Categories are already defined (by the user or by an earlier run). Do not invent new ones. The user defined their own categories. Use ONLY these category names, exactly as written:");
             foreach (string category in userCategories)
             {
                 sb.Append("  * ").AppendLine(category);
@@ -421,9 +445,36 @@ public sealed class AiDesktopOrganizeService
 
     // ── Plan construction ────────────────────────────────────────────────
 
+    /// <summary>
+    /// Category widgets created by earlier organizations: visible file widgets
+    /// whose folder lives under the managed storage root, keyed by cleaned name.
+    /// </summary>
+    private Dictionary<string, WidgetConfig> FindExistingOrganizedWidgets(string storageRoot)
+    {
+        var result = new Dictionary<string, WidgetConfig>(StringComparer.OrdinalIgnoreCase);
+        string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(storageRoot));
+        foreach (WidgetConfig widget in _coordinator.GetActiveFileWidgetsById().Values)
+        {
+            string folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(widget.MappedFolderPath!));
+            if (!folder.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            string name = CleanCategoryName(widget.Name);
+            if (name.Length > 0)
+            {
+                result.TryAdd(name, widget);
+            }
+        }
+
+        return result;
+    }
+
     private List<DesktopOrganizationTargetPlan> BuildAiTargets(
         DesktopOrganizationPlan basePlan,
-        IReadOnlyList<AiCategoryBucket> buckets)
+        IReadOnlyList<AiCategoryBucket> buckets,
+        IReadOnlyDictionary<string, WidgetConfig> existingByName)
     {
         var reservedDirectories = _settingsService.Settings.WidgetLayout.Widgets
             .Where(widget => !string.IsNullOrWhiteSpace(widget.MappedFolderPath))
@@ -434,6 +485,22 @@ public sealed class AiDesktopOrganizeService
         for (int index = 0; index < buckets.Count; index++)
         {
             AiCategoryBucket bucket = buckets[index];
+            if (existingByName.TryGetValue(bucket.Name, out WidgetConfig? existingWidget))
+            {
+                targets.Add(new DesktopOrganizationTargetPlan
+                {
+                    SourceBucketId = $"ai:{index}",
+                    CategoryId = DesktopOrganizationCategoryIds.Other,
+                    TargetWidgetId = existingWidget.Id,
+                    SuggestedDisplayName = existingWidget.Name,
+                    TargetDirectoryPath = Path.GetFullPath(existingWidget.MappedFolderPath!),
+                    CreatesWidget = false,
+                    AutoBindCategoryRule = false,
+                    Items = bucket.Items
+                });
+                continue;
+            }
+
             string directory = DesktopOrganizationPlanner.ResolveTargetDirectoryPath(
                 Path.Combine(
                     basePlan.StorageRootPath,
@@ -458,23 +525,31 @@ public sealed class AiDesktopOrganizeService
 
     // ── Tabs ─────────────────────────────────────────────────────────────
 
-    private async Task<bool> TryGroupIntoTabsAsync(IReadOnlyList<string> widgetIds)
+    private async Task<bool> TryGroupIntoTabsAsync(
+        IReadOnlyList<string> widgetIds,
+        IReadOnlyList<string> existingWidgetIds)
     {
-        if (widgetIds.Count < 2)
+        // New widgets join the tab group of the existing category widgets
+        // when there is one; otherwise they form a fresh group.
+        string? existingAnchor = existingWidgetIds.FirstOrDefault();
+        if (widgetIds.Count == 0 || (widgetIds.Count < 2 && existingAnchor is null))
         {
             return false;
         }
 
         try
         {
-            string anchorId = widgetIds[0];
+            string anchorId = existingAnchor ?? widgetIds[0];
             bool anyMerged = false;
-            for (int index = 1; index < widgetIds.Count; index++)
+            foreach (string widgetId in widgetIds)
             {
-                anyMerged |= await _widgetManager.MergeWidgetsAsync(widgetIds[index], anchorId);
+                if (!string.Equals(widgetId, anchorId, StringComparison.Ordinal))
+                {
+                    anyMerged |= await _widgetManager.MergeWidgetsAsync(widgetId, anchorId);
+                }
             }
 
-            if (anyMerged)
+            if (anyMerged && existingAnchor is null)
             {
                 await _widgetManager.SwitchWidgetGroupMemberAsync(anchorId);
             }

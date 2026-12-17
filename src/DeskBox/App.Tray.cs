@@ -4,6 +4,7 @@ using DeskBox.Helpers;
 using DeskBox.Models;
 using DeskBox.Platform;
 using DeskBox.Services;
+using DeskBox.Services.DesktopOrganization;
 using DeskBox.Views;
 using Microsoft.UI.Xaml;
 using WinRT.Interop;
@@ -29,6 +30,8 @@ public partial class App
     private const int TrayCommandSettings = 6;
     private const int TrayCommandExit = 7;
     private const int TrayCommandGlobalSearch = 9;
+    private const int TrayCommandAiOrganizeDesktop = 10;
+    private const int TrayCommandToggleExplodeGroups = 11;
     private const int TrayCommandCreateWidgetFirst = 100;
 
     internal IntPtr TrayHostWindowHandle => _trayHost?.WindowHandle ?? IntPtr.Zero;
@@ -242,7 +245,12 @@ public partial class App
             () => RunTraySettingsActionAsync(OpenAboutSettingsFromTray),
             () => RunTraySettingsActionAsync(OpenSettingsFromTray),
             () => RunTrayMenuActionAsync(ExitApplication),
-            () => RunTraySettingsActionAsync(OpenGlobalSearchFromTray));
+            () => RunTraySettingsActionAsync(OpenGlobalSearchFromTray),
+            onOpenAiOrganize: () => RunTraySettingsActionAsync(ShowAiDesktopOrganizeWindow),
+            onToggleExplodeGroups: () => RunTrayMenuActionAsync(ToggleExplodeWidgetGroupsAsync),
+            groupsExploded: WidgetManager?.AreWidgetGroupsExploded == true,
+            canExplodeGroups: WidgetManager is { } manager &&
+                (manager.AreWidgetGroupsExploded || manager.HasWidgetGroups));
     }
 
     internal static IReadOnlyList<NativeTrayMenuEntry> BuildTrayMenuEntriesCore(
@@ -258,7 +266,11 @@ public partial class App
         Func<Task> onOpenUpdate,
         Func<Task> onOpenSettings,
         Func<Task> onExit,
-        Func<Task>? onOpenGlobalSearch = null)
+        Func<Task>? onOpenGlobalSearch = null,
+        Func<Task>? onOpenAiOrganize = null,
+        Func<Task>? onToggleExplodeGroups = null,
+        bool groupsExploded = false,
+        bool canExplodeGroups = false)
     {
         var entries = new List<NativeTrayMenuEntry>(18)
         {
@@ -277,6 +289,24 @@ public partial class App
                 "\uE721",
                 isEnabled: true,
                 onOpenGlobalSearch));
+        }
+        if (onOpenAiOrganize is not null)
+        {
+            entries.Add(NativeTrayMenuEntry.Item(
+                TrayCommandAiOrganizeDesktop,
+                localization.T("Tray.AiOrganizeDesktop"),
+                "\uE945",
+                canCreateWidget,
+                onOpenAiOrganize));
+        }
+        if (onToggleExplodeGroups is not null)
+        {
+            entries.Add(NativeTrayMenuEntry.Item(
+                TrayCommandToggleExplodeGroups,
+                localization.T(groupsExploded ? "Tray.GatherGroups" : "Tray.ExplodeGroups"),
+                groupsExploded ? "\uE73F" : "\uE740",
+                canExplodeGroups,
+                onToggleExplodeGroups));
         }
         entries.Add(NativeTrayMenuEntry.Separator);
 
@@ -888,6 +918,14 @@ public partial class App
         {
             Log(
                 "[DesktopDoubleClick] Consumed matching quick-reveal outside dismissal");
+            return;
+        }
+
+        if (AiOrganizeSettingsStore.Current.DoubleClickHidesDesktop)
+        {
+            Log("[DesktopDoubleClick] Matched blank desktop sequence action=toggle-desktop-icons");
+            await Task.Yield();
+            ToggleDesktopIconsFromDoubleClick();
             return;
         }
 

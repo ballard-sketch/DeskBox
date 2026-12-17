@@ -1,4 +1,5 @@
 using DeskBox.Models;
+using DeskBox.Views;
 using Microsoft.UI.Windowing;
 using Windows.Graphics;
 

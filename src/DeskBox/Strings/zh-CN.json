@@ -5699,6 +5699,6 @@
   "AiOrganize.Result.NoGroups": "还没有可展开的标签页分组。",
   "AiOrganize.Result.Exploded": "所有分组已展开铺在屏幕上。",
   "AiOrganize.Result.Gathered": "分组已重新收拢为标签页。",
-  "AiOrganize.Error.NotConfigured": "尚未配置 AI 服务（自定义格子 → AI），将改用内置分类。",
+  "AiOrganize.Error.NotConfigured": "尚未配置 AI 服务（设置 → AI 服务），将改用内置分类。",
   "AiOrganize.Privacy.Note": "只会把文件名和扩展名发送给你配置的 AI 服务；文件通过常规的、可撤销的桌面整理流程移动。"
 }

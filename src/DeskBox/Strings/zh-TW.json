@@ -5699,6 +5699,6 @@
   "AiOrganize.Result.NoGroups": "還沒有可展開的分頁群組。",
   "AiOrganize.Result.Exploded": "所有群組已展開鋪在螢幕上。",
   "AiOrganize.Result.Gathered": "群組已重新收攏為分頁。",
-  "AiOrganize.Error.NotConfigured": "尚未設定 AI 服務（自訂格子 → AI），將改用內建分類。",
+  "AiOrganize.Error.NotConfigured": "尚未設定 AI 服務（設定 → AI 服務），將改用內建分類。",
   "AiOrganize.Privacy.Note": "只會把檔名和副檔名傳送給你設定的 AI 服務；檔案透過一般、可復原的桌面整理流程移動。"
 }

@@ -5699,6 +5699,6 @@
   "AiOrganize.Result.NoGroups": "There are no tab groups to explode yet.",
   "AiOrganize.Result.Exploded": "All groups are now laid out on the screen.",
   "AiOrganize.Result.Gathered": "Groups are stacked back into tabs.",
-  "AiOrganize.Error.NotConfigured": "No AI provider is configured (Custom widgets → AI). Built-in categories will be used instead.",
+  "AiOrganize.Error.NotConfigured": "No AI provider is configured (Settings → AI services). Built-in categories will be used instead.",
   "AiOrganize.Privacy.Note": "Only file names and extensions are sent to your configured AI provider. Files are moved through the regular, undoable desktop organization."
 }

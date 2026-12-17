@@ -21,7 +21,7 @@ public partial class App
         if (_aiDesktopOrganizeWindow is null)
         {
             EnsureXamlLoopLifelineIfNoOtherWindows();
-            var window = new AiDesktopOrganizeWindow();
+            var window = new AiDesktopOrganizeWindow(this);
             _aiDesktopOrganizeWindow = window;
             ThemeService.TrackWindow(window);
             window.Closed += (_, _) =>

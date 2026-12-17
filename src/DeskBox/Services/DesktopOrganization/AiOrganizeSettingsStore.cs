@@ -102,14 +102,7 @@ public sealed class AiOrganizeSettingsStore
     {
         try
         {
-            string? directory = Path.GetDirectoryName(_path);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            string temp = _path + ".tmp";
-            using (FileStream stream = File.Create(temp))
+            using var stream = new MemoryStream();
             using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
             {
                 writer.WriteStartObject();
@@ -125,7 +118,20 @@ public sealed class AiOrganizeSettingsStore
                 writer.WriteEndObject();
             }
 
-            File.Move(temp, _path, overwrite: true);
+            string json = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+            _ = SaveAsync(json);
+        }
+        catch (Exception ex)
+        {
+            App.Log($"[AiOrganize] Could not save preferences: {ex.Message}");
+        }
+    }
+
+    private async Task SaveAsync(string json)
+    {
+        try
+        {
+            await ResilientJsonStore.SaveAsync(_path, json).ConfigureAwait(false);
         }
         catch (Exception ex)
         {

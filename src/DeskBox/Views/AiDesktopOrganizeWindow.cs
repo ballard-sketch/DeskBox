@@ -17,11 +17,12 @@ namespace DeskBox.Views;
 /// groups and the blank-desktop double-click behavior. Built in code so the
 /// window owns no XAML resources while it is closed.
 /// </summary>
-public sealed class AiDesktopOrganizeWindow : Window
+public sealed partial class AiDesktopOrganizeWindow : Window
 {
     private const int DesiredWidth = 560;
     private const int DesiredHeight = 700;
 
+    private readonly App _app;
     private readonly IntPtr _hWnd;
     private readonly AppWindow _appWindow;
     private readonly LocalizationService _loc;
@@ -38,9 +39,10 @@ public sealed class AiDesktopOrganizeWindow : Window
     private string? _lastHistoryId;
     private bool _isBusy;
 
-    public AiDesktopOrganizeWindow()
+    public AiDesktopOrganizeWindow(App app)
     {
-        _loc = App.Current.LocalizationService;
+        _app = app;
+        _loc = app.LocalizationService;
         Title = _loc.T("AiOrganize.Window.Title");
         _ = WindowsCompatibilityService.ApplySafeBackdrop(this);
 
@@ -120,7 +122,7 @@ public sealed class AiDesktopOrganizeWindow : Window
         };
         _undoButton.Click += UndoButton_Click;
         var workbenchButton = new Button { Content = _loc.T("AiOrganize.Button.Workbench") };
-        workbenchButton.Click += (_, _) => App.Current.ShowDesktopOrganizationWindow(_hWnd);
+        workbenchButton.Click += (_, _) => _app.ShowDesktopOrganizationWindow(_hWnd);
 
         var secondaryRow = new StackPanel
         {
@@ -205,7 +207,7 @@ public sealed class AiDesktopOrganizeWindow : Window
     {
         UpdateExplodeButton();
         _appWindow.Show();
-        App.Current.WidgetManager?.BringAuxiliaryWindowToFront(_hWnd, "ai-desktop-organize-shown");
+        _app.WidgetManager?.BringAuxiliaryWindowToFront(_hWnd, "ai-desktop-organize-shown");
         Activate();
         _ = Win32Helper.SetForegroundWindow(_hWnd);
     }
@@ -226,7 +228,7 @@ public sealed class AiDesktopOrganizeWindow : Window
 
     private void UpdateExplodeButton()
     {
-        bool exploded = App.Current.WidgetManager?.AreWidgetGroupsExploded == true;
+        bool exploded = _app.WidgetManager?.AreWidgetGroupsExploded == true;
         _explodeButton.Content = _loc.T(exploded
             ? "AiOrganize.Button.Gather"
             : "AiOrganize.Button.Explode");
@@ -247,7 +249,7 @@ public sealed class AiDesktopOrganizeWindow : Window
         if (hide)
         {
             // The blank-desktop double click needs the global mouse hook.
-            _ = App.Current.DesktopDoubleClickActivationService?.TrySetEnabled(true, out _);
+            _ = _app.DesktopDoubleClickActivationService?.TrySetEnabled(true, out _);
         }
     }
 
@@ -264,7 +266,7 @@ public sealed class AiDesktopOrganizeWindow : Window
         _cts = new CancellationTokenSource();
         try
         {
-            AiDesktopOrganizeService service = App.Current.CreateAiDesktopOrganizeService();
+            AiDesktopOrganizeService service = _app.CreateAiDesktopOrganizeService();
             AiOrganizeSettingsStore store = AiOrganizeSettingsStore.Current;
             AiDesktopOrganizeResult result = await service.OrganizeAsync(
                 store.Categories,
@@ -286,7 +288,7 @@ public sealed class AiDesktopOrganizeWindow : Window
                 _ => _loc.Format("AiOrganize.Result.Failed", result.Message ?? string.Empty)
             };
             SetBusy(false, status);
-            App.Current.NotifyAiDesktopOrganizeStateChanged();
+            _app.NotifyAiDesktopOrganizeStateChanged();
         }
         catch (Exception ex)
         {
@@ -310,7 +312,7 @@ public sealed class AiDesktopOrganizeWindow : Window
             _lastHistoryId = null;
             _lastService = null;
             SetBusy(false, _loc.T("AiOrganize.Result.Undone"));
-            App.Current.NotifyAiDesktopOrganizeStateChanged();
+            _app.NotifyAiDesktopOrganizeStateChanged();
         }
         catch (Exception ex)
         {
@@ -326,7 +328,7 @@ public sealed class AiDesktopOrganizeWindow : Window
             return;
         }
 
-        WidgetManager? widgetManager = App.Current.WidgetManager;
+        WidgetManager? widgetManager = _app.WidgetManager;
         if (widgetManager is null)
         {
             return;
@@ -341,7 +343,7 @@ public sealed class AiDesktopOrganizeWindow : Window
         SetBusy(true);
         try
         {
-            bool exploded = await App.Current.ToggleExplodeWidgetGroupsAsync();
+            bool exploded = await _app.ToggleExplodeWidgetGroupsAsync();
             SetBusy(false, _loc.T(exploded ? "AiOrganize.Result.Exploded" : "AiOrganize.Result.Gathered"));
         }
         catch (Exception ex)

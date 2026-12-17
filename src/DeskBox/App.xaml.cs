@@ -7431,7 +7431,7 @@ public partial class App : Application
                 }
             }),
             ShutdownStep.Sync("uiaccess-relay", () => { _uiAccessRelayService?.Dispose(); _uiAccessRelayService = null; }),
-            ShutdownStep.Sync("desktop-activation", () => { DesktopDoubleClickActivationService?.Dispose(); DesktopDoubleClickActivationService = null; }),
+            ShutdownStep.Sync("desktop-activation", () => { RestoreDesktopIconsIfHiddenByDeskBox(); DesktopDoubleClickActivationService?.Dispose(); DesktopDoubleClickActivationService = null; }),
             ShutdownStep.Bounded("todo-reminders", () =>
                 _featureRuntimes?.DisposeAsync(TodoRemindersFeatureRuntimeId) ?? Task.CompletedTask,
                 shutdownGrace, abortFollowingStepsOnTimeout: true),

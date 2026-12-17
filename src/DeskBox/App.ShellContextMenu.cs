@@ -397,7 +397,9 @@ public partial class App
 
             case ShellContextMenuConstants.ActionOrganizeDesktop:
             {
-                ShowDesktopOrganizationWindow();
+                // The desktop right-click "Organize desktop" entry opens the AI
+                // organizer panel, which also links to the classic workbench.
+                ShowAiDesktopOrganizeWindow();
                 break;
             }
 

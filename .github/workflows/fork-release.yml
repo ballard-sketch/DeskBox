@@ -1,0 +1,86 @@
+name: Fork release
+
+# Builds the unsigned x64 Native AOT installer and publishes it as a GitHub
+# pre-release. Personal-use build: the installer is NOT code-signed, so
+# Windows SmartScreen may warn on first run. The upstream workflows are left
+# untouched so upstream updates merge without conflicts.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 120
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      DOTNET_NOLOGO: 1
+      RestoreLockedMode: false
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.404
+
+      - name: Publish Native AOT payload
+        shell: pwsh
+        run: .\scripts\publish-aot-retail.ps1 -Platform x64
+
+      - name: Compile installer (unsigned)
+        shell: pwsh
+        run: |
+          $iscc = @(
+            (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source,
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found on the runner." }
+
+          $script = Join-Path $PWD 'installer\DeskBox.iss'
+          $text = Get-Content -LiteralPath $script -Raw
+          $base = [regex]::Match($text, '(?m)^\s*#define\s+MyAppOutputBaseName\s+"([^"]+)"').Groups[1].Value
+          $ver  = [regex]::Match($text, '(?m)^\s*#define\s+MyAppVersion\s+"([^"]+)"').Groups[1].Value
+          $name = "${base}_${ver}_x64"
+          $publishDir = Join-Path $PWD '.artifacts\aot-retail\win-x64\publish'
+          $outDir = Join-Path $PWD 'dist'
+          New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+
+          & $iscc /Qp /DDeskBoxNativeAot=1 /DDeskBoxBundledRuntime=1 /DDeskBoxAllowUnsignedOutput=1 `
+            "/DMyAppReleaseDir=$publishDir" "/F$name" "/O$outDir" $script
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+
+          $exe = Join-Path $outDir "$name.exe"
+          if (-not (Test-Path $exe)) { throw "Installer not produced: $exe" }
+          (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower() | Set-Content "$exe.sha256" -NoNewline
+          "INSTALLER=$exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: publish-logs
+          if-no-files-found: ignore
+          path: .artifacts/aot-retail/win-x64/publish.log
+
+      - name: Publish GitHub pre-release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-$env:GITHUB_RUN_NUMBER"
+          $short = $env:GITHUB_SHA.Substring(0, 7)
+          gh release create $tag $env:INSTALLER "$env:INSTALLER.sha256" `
+            --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --prerelease `
+            --title "DeskBox AI organizer build $env:GITHUB_RUN_NUMBER ($short)" `
+            --notes "Unsigned x64 installer built from commit $short. Windows SmartScreen may warn on first run."
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }

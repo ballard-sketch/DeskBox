@@ -32,12 +32,16 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          Get-ChildItem tests/DeskBox.Tests/TestResults -Recurse -Filter *.trx | ForEach-Object {
+          $failed = @(Get-ChildItem tests/DeskBox.Tests/TestResults -Recurse -Filter *.trx | ForEach-Object {
             [xml]$trx = Get-Content $_.FullName -Raw
-            $trx.TestRun.Results.UnitTestResult | Where-Object outcome -eq 'Failed' | Select-Object -First 10 | ForEach-Object {
-              $message = "$($_.testName): $($_.Output.ErrorInfo.Message)" -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'
-              Write-Host "::error title=Test failed::$message"
-            }
+            $trx.TestRun.Results.UnitTestResult | Where-Object outcome -eq 'Failed'
+          })
+          # GitHub keeps only 10 error annotations per step: list every name in one.
+          $names = ($failed | ForEach-Object testName) -join '%0A'
+          Write-Host "::error title=$($failed.Count) tests failed::$names"
+          $failed | Select-Object -First 8 | ForEach-Object {
+            $message = "$($_.testName): $($_.Output.ErrorInfo.Message)" -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'
+            Write-Host "::error title=Test failed::$message"
           }
       - name: Upload test results
         if: always()

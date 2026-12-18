@@ -1318,8 +1318,8 @@ public sealed partial class WidgetShell : UserControl
             EnsureGroupTitleSwitcher();
             GroupTitleSwitcher.NavigationStyle =
                 WidgetGroupNavigationStyles.ToTitleBarStyle(
-                    presentation?.NavigationStyle) ??
-                WidgetGroupNavigationStyles.Stack;
+                    presentation?.NavigationStyle ??
+                    WidgetGroupNavigationStyles.Stack);
             GroupTitleSwitcher.DisplayMode = presentation?.TitleDisplayMode ??
                 WidgetGroupTitleDisplayModes.IconAndText;
             GroupTitleSwitcher.WheelSwitchEnabled =

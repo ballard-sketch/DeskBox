@@ -29,6 +29,7 @@ internal static class SettingsSearchCatalog
         new("Appearance", "Settings.Accent.Title", null),
         new("Appearance", "Settings.Accent.CustomPalette.Title", null),
         new("Appearance", "Settings.Material.Title", null),
+        new("Appearance", "Settings.WallpaperThrough.Title", "Settings.WallpaperThrough.Description"),
         new("Appearance", "Settings.Opacity.Title", "Settings.Opacity.Description"),
         new("Appearance", "Settings.MaterialIntensity.Title", "Settings.MaterialIntensity.Description"),
         new("Appearance", "Settings.SystemTransparency.Title", "Settings.SystemTransparency.Description"),

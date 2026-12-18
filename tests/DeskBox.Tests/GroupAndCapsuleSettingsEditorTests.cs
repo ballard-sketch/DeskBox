@@ -151,6 +151,9 @@ public sealed class GroupAndCapsuleSettingsEditorTests : IDisposable
             [
                 WidgetGroupNavigationStyles.Tabs,
                 WidgetGroupNavigationStyles.EqualTabs,
+                WidgetGroupNavigationStyles.TabsBottom,
+                WidgetGroupNavigationStyles.TabsLeft,
+                WidgetGroupNavigationStyles.TabsRight,
                 WidgetGroupNavigationStyles.Stack
             ],
             editor.AvailableNavigationStyleOptions.Select(option => option.Value));

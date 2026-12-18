@@ -28,6 +28,17 @@ jobs:
       - name: Test
         timeout-minutes: 15
         run: dotnet test .\tests\DeskBox.Tests\DeskBox.Tests.csproj --configuration Release --no-restore -p:Platform=x64 -p:RuntimeIdentifier=win-x64 -p:WindowsAppSdkBootstrapInitialize=false --blame-hang --blame-hang-timeout 5m --logger "trx;LogFileName=test-results.trx" -v:minimal
+      - name: Surface failed tests as annotations
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem tests/DeskBox.Tests/TestResults -Recurse -Filter *.trx | ForEach-Object {
+            [xml]$trx = Get-Content $_.FullName -Raw
+            $trx.TestRun.Results.UnitTestResult | Where-Object outcome -eq 'Failed' | Select-Object -First 10 | ForEach-Object {
+              $message = "$($_.testName): $($_.Output.ErrorInfo.Message)" -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A'
+              Write-Host "::error title=Test failed::$message"
+            }
+          }
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

@@ -10,7 +10,7 @@ namespace DeskBox.Controls;
 /// (the title-bar tab strip only supports the top edge). Built in code so it
 /// can be attached on demand. Side bars rotate the tab text 90 degrees.
 /// </summary>
-public sealed class WidgetGroupDockedTabBar : Grid
+public sealed partial class WidgetGroupDockedTabBar : Grid
 {
     public const double Thickness = 30;
     private const double MaxLabelLength = 140;

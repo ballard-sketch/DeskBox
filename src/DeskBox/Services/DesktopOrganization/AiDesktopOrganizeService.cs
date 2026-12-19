@@ -19,7 +19,13 @@ public sealed record AiDesktopOrganizeResult(
     bool UsedAi,
     bool GroupedIntoTabs,
     string? HistoryId,
-    string? Message);
+    string? Message)
+{
+    /// <summary>Moves between widgets, kept so they can be undone.</summary>
+    public IReadOnlyList<AiOrganizeMove> Moves { get; init; } = [];
+}
+
+public sealed record AiOrganizeMove(string FromWidgetId, string CurrentPath);
 
 /// <summary>
 /// "AI desktop organization" in three confirmed steps (propose categories,
@@ -67,6 +73,7 @@ public sealed class AiDesktopOrganizeService
     public async Task<AiOrganizeDraft?> ProposeAsync(
         IReadOnlyList<string> userCategories,
         bool sortFilesByType,
+        bool includeOrganized,
         CancellationToken cancellationToken = default)
     {
         DesktopOrganizationPlan basePlan = await _coordinator.BuildPlanAsync(
@@ -97,11 +104,6 @@ public sealed class AiDesktopOrganizeService
             optInPaths,
             includePersonalDesktop: true,
             includePublicDesktop: true);
-
-        if (!basePlan.Targets.Any(target => target.Items.Count > 0))
-        {
-            return null;
-        }
 
         var draft = new AiOrganizeDraft(basePlan);
         Dictionary<string, WidgetConfig> organized =
@@ -138,6 +140,16 @@ public sealed class AiDesktopOrganizeService
         {
             item.IsLarge = true;
             item.Category = null;
+        }
+
+        if (includeOrganized)
+        {
+            await AddOrganizedItemsAsync(draft, organized, cancellationToken);
+        }
+
+        if (draft.Items.Count == 0)
+        {
+            return null;
         }
 
         if (sortFilesByType)
@@ -188,7 +200,7 @@ public sealed class AiDesktopOrganizeService
         }
 
         List<AiOrganizeDraftItem> pool = draft.Items
-            .Where(item => !item.IsTypeSorted && !item.IsLarge &&
+            .Where(item => !item.IsTypeSorted && !item.IsLarge && !item.IsOrganized &&
                 (!item.IsRuleRouted || item.Category is null))
             .ToList();
         // On failure the current assignment stays (the preview shows it) and
@@ -226,9 +238,11 @@ public sealed class AiDesktopOrganizeService
                 ExcludedItems = basePlan.ExcludedItems
             };
 
-            DesktopOrganizationPlan executionPlan =
-                _coordinator.CreateExecutionPlan(plan, []);
-            if (executionPlan.Targets.Count == 0)
+            DesktopOrganizationPlan executionPlan = plan.Targets.Count > 0
+                ? _coordinator.CreateExecutionPlan(plan, [])
+                : plan;
+            bool hasMoves = draft.Items.Any(item => item.NeedsMove);
+            if (executionPlan.Targets.Count == 0 && !hasMoves)
             {
                 return new AiDesktopOrganizeResult(
                     AiDesktopOrganizeOutcome.NothingToOrganize, 0, 0, draft.UsedAi, false, null,
@@ -236,18 +250,21 @@ public sealed class AiDesktopOrganizeService
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            DesktopOrganizationExecutionResult execution = await _coordinator.ExecuteAsync(
-                executionPlan,
-                progress: null,
-                cancellationToken,
-                ownerWindowHandle);
+            DesktopOrganizationExecutionResult? execution = executionPlan.Targets.Count > 0
+                ? await _coordinator.ExecuteAsync(
+                    executionPlan,
+                    progress: null,
+                    cancellationToken,
+                    ownerWindowHandle)
+                : null;
+            var created = (execution?.CreatedWidgets.Select(widget => widget.Id) ?? [])
+                .ToHashSet(StringComparer.Ordinal);
+            List<AiOrganizeMove> moves = await MoveOrganizedItemsAsync(draft, created, cancellationToken);
 
             bool grouped = false;
             if (groupIntoTabs)
             {
                 // Apps and file types form two separate tab groups.
-                var created = execution.CreatedWidgets.Select(widget => widget.Id)
-                    .ToHashSet(StringComparer.Ordinal);
                 foreach (bool fileTypes in new[] { false, true })
                 {
                     List<AiOrganizeCategory> members = draft.Categories
@@ -265,20 +282,27 @@ public sealed class AiDesktopOrganizeService
                 }
             }
 
-            int moved = execution.CompletedItems.Count;
+            int moved = (execution?.CompletedItems.Count ?? 0) + moves.Count;
+            int boxes = draft.Items.Where(item => item.Category is not null && (!item.IsOrganized || item.NeedsMove))
+                .Select(item => item.Category)
+                .Distinct()
+                .Count();
             string message = draft.AiError is null
                 ? _localizationService.Format(
-                    "AiOrganize.Result.DoneAi", moved, executionPlan.Targets.Count)
+                    "AiOrganize.Result.DoneAi", moved, boxes)
                 : _localizationService.Format(
-                    "AiOrganize.Result.DoneFallback", moved, executionPlan.Targets.Count, draft.AiError ?? string.Empty);
+                    "AiOrganize.Result.DoneFallback", moved, boxes, draft.AiError ?? string.Empty);
             return new AiDesktopOrganizeResult(
                 AiDesktopOrganizeOutcome.Completed,
                 moved,
-                executionPlan.Targets.Count,
+                boxes,
                 draft.UsedAi,
                 grouped,
-                execution.History.Id,
-                message);
+                execution?.History.Id,
+                message)
+            {
+                Moves = moves
+            };
         }
         catch (OperationCanceledException)
         {
@@ -340,6 +364,123 @@ public sealed class AiDesktopOrganizeService
 
     public Task UndoAsync(string historyId, IntPtr ownerWindowHandle = default) =>
         _coordinator.UndoAsync(historyId, ownerWindowHandle);
+
+    // ── Already organized content ─────────────────────────────────────
+
+    private static async Task AddOrganizedItemsAsync(
+        AiOrganizeDraft draft,
+        IReadOnlyDictionary<string, WidgetConfig> organized,
+        CancellationToken cancellationToken)
+    {
+        var classifier = new DesktopOrganizationClassifier();
+        foreach ((string _, WidgetConfig widget) in organized)
+        {
+            AiOrganizeCategory category =
+                draft.Categories.First(c => c.ExistingWidgetId == widget.Id);
+            string folder = widget.MappedFolderPath!;
+            List<DesktopOrganizationFileSnapshot> items = await Task.Run(
+                () => ReadWidgetItems(folder, classifier), cancellationToken);
+            draft.Items.AddRange(items.Select(item =>
+                new AiOrganizeDraftItem(item, category, isRuleRouted: false)
+                {
+                    SourceCategory = category
+                }));
+        }
+    }
+
+    private static List<DesktopOrganizationFileSnapshot> ReadWidgetItems(
+        string folder,
+        DesktopOrganizationClassifier classifier)
+    {
+        var directory = new DirectoryInfo(folder);
+        if (!directory.Exists)
+        {
+            return [];
+        }
+
+        return directory.EnumerateFileSystemInfos()
+            .Where(entry => (entry.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0)
+            .Select(entry =>
+            {
+                bool isDirectory = entry is DirectoryInfo;
+                DesktopOrganizationClassification kind = classifier.Classify(entry.FullName);
+                return new DesktopOrganizationFileSnapshot(
+                    entry.FullName,
+                    entry.Name,
+                    isDirectory ? string.Empty : kind.Extension,
+                    entry is FileInfo file ? file.Length : 0,
+                    entry.LastWriteTimeUtc,
+                    isDirectory ? DesktopOrganizationCategoryIds.Other : kind.CategoryId,
+                    null,
+                    DesktopOrganizationExclusionReason.None,
+                    isDirectory);
+            })
+            .ToList();
+    }
+
+    private async Task<List<AiOrganizeMove>> MoveOrganizedItemsAsync(
+        AiOrganizeDraft draft,
+        HashSet<string> created,
+        CancellationToken cancellationToken)
+    {
+        var moves = new List<AiOrganizeMove>();
+        foreach (IGrouping<AiOrganizeCategory, AiOrganizeDraftItem> group in draft.Items
+                     .Where(item => item.NeedsMove)
+                     .GroupBy(item => item.Category!)
+                     .ToList())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            AiOrganizeCategory category = group.Key;
+            string? targetId = category.ExistingWidgetId ?? category.TargetWidgetId;
+            if (targetId is null)
+            {
+                var before = _settingsService.Settings.WidgetLayout.Widgets
+                    .Select(widget => widget.Id)
+                    .ToHashSet(StringComparer.Ordinal);
+                await _widgetManager.CreateManagedWidgetAsync(category.Name);
+                targetId = _settingsService.Settings.WidgetLayout.Widgets
+                    .LastOrDefault(widget => !before.Contains(widget.Id))?.Id;
+                if (targetId is null)
+                {
+                    continue;
+                }
+
+                category.TargetWidgetId = targetId;
+                created.Add(targetId);
+            }
+
+            string[] sources = group.Select(item => item.Snapshot.SourcePath).ToArray();
+            await _widgetManager.ImportShellSelectionAsync(targetId, sources);
+            string? folder = _coordinator.GetActiveFileWidgetsById()
+                .GetValueOrDefault(targetId)?.MappedFolderPath;
+            foreach (AiOrganizeDraftItem item in group)
+            {
+                if (folder is null || Path.Exists(item.Snapshot.SourcePath))
+                {
+                    continue;
+                }
+
+                moves.Add(new AiOrganizeMove(
+                    item.SourceCategory!.ExistingWidgetId!,
+                    Path.Combine(folder, item.Snapshot.Name)));
+            }
+        }
+
+        return moves;
+    }
+
+    /// <summary>Puts items moved between widgets back where they were.</summary>
+    public async Task UndoMovesAsync(IReadOnlyList<AiOrganizeMove> moves)
+    {
+        foreach (IGrouping<string, AiOrganizeMove> group in moves.GroupBy(move => move.FromWidgetId))
+        {
+            string[] paths = group.Select(move => move.CurrentPath).Where(Path.Exists).ToArray();
+            if (paths.Length > 0)
+            {
+                await _widgetManager.ImportShellSelectionAsync(group.Key, paths);
+            }
+        }
+    }
 
     // ── AI classification ────────────────────────────────────────────────
 
@@ -673,7 +814,7 @@ public sealed class AiDesktopOrganizeService
         foreach (AiOrganizeCategory category in draft.Categories)
         {
             List<DesktopOrganizationFileSnapshot> items = draft.Items
-                .Where(item => ReferenceEquals(item.Category, category))
+                .Where(item => !item.IsOrganized && ReferenceEquals(item.Category, category))
                 .Select(item => item.Snapshot)
                 .ToList();
             if (items.Count == 0)

@@ -138,7 +138,8 @@ public sealed partial class AiDesktopOrganizeWindow
 
             if (confirmButton is not null)
             {
-                confirmButton.IsEnabled = draft.Items.Any(item => item.Category is not null);
+                confirmButton.IsEnabled = draft.Items.Any(item =>
+                    item.IsOrganized ? item.NeedsMove : item.Category is not null);
             }
         }
 
@@ -201,7 +202,9 @@ public sealed partial class AiDesktopOrganizeWindow
                 {
                     Text = item.IsLarge
                         ? $"{item.Snapshot.Name}  ({_loc.T("AiOrganize.Preview.Large")})"
-                        : item.Snapshot.Name,
+                        : item.SourceCategory is { } source
+                            ? $"{item.Snapshot.Name}  ({_loc.Format("AiOrganize.Preview.NowIn", source.Name)})"
+                            : item.Snapshot.Name,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     VerticalAlignment = VerticalAlignment.Center
                 };
@@ -272,6 +275,7 @@ public sealed partial class AiDesktopOrganizeWindow
             {
                 _lastService = service;
                 _lastHistoryId = result.HistoryId;
+                _lastMoves = result.Moves;
                 _stepHost.Content = _setupPanel;
             }
 

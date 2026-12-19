@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "আগে গোছানো বিষয়বস্তুও রাখুন",
+  "AiOrganize.Preview.NowIn": "এখন {0}-এ",
   "Settings.SolidColor.Title": "সলিড পটভূমির রং",
   "Settings.SolidColor.Description": "প্রস্তুত বা নিজস্ব রং বেছে নিন; ডিফল্ট থিম অনুসরণ করে।",
   "Settings.SolidColor.Default": "ডিফল্ট",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "পিছনে",
   "AiOrganize.Button.Cancel": "বাতিল",
   "AiOrganize.Category.Existing": "বিদ্যমান উইজেট",
-  "AiOrganize.Category.KeepOnDesktop": "ডেস্কটপে রাখুন",
+  "AiOrganize.Category.KeepOnDesktop": "সরাবেন না",
   "AiOrganize.Category.New": "নতুন বিভাগ",
   "AiOrganize.Category.Other": "অন্যান্য অ্যাপ",
   "AiOrganize.Status.Assigning": "আইকন ভাগ করা হচ্ছে…",

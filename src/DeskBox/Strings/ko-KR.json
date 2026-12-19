@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "이미 정리한 항목도 포함(다시 분류)",
+  "AiOrganize.Preview.NowIn": "현재: {0}",
   "Settings.SolidColor.Title": "단색 배경색",
   "Settings.SolidColor.Description": "프리셋이나 원하는 색을 고르세요. 기본값은 테마를 따릅니다.",
   "Settings.SolidColor.Default": "기본값",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "이전",
   "AiOrganize.Button.Cancel": "취소",
   "AiOrganize.Category.Existing": "기존 위젯",
-  "AiOrganize.Category.KeepOnDesktop": "바탕 화면에 두기",
+  "AiOrganize.Category.KeepOnDesktop": "이동 안 함",
   "AiOrganize.Category.New": "새 분류",
   "AiOrganize.Category.Other": "기타 앱",
   "AiOrganize.Status.Assigning": "아이콘을 배정하는 중…",

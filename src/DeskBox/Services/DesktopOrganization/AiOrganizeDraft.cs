@@ -34,7 +34,15 @@ public sealed class AiOrganizeDraftItem(
     /// <summary>So large that it stays put unless the user picks a box for it.</summary>
     public bool IsLarge { get; set; }
 
-    public bool IsForAi => !IsRuleRouted && !IsTypeSorted && !IsLarge;
+    /// <summary>Set for items already in a widget: where they are now.</summary>
+    public AiOrganizeCategory? SourceCategory { get; init; }
+
+    public bool IsOrganized => SourceCategory is not null;
+
+    /// <summary>An organized item moves only when another box was picked.</summary>
+    public bool NeedsMove => IsOrganized && Category is not null && !ReferenceEquals(Category, SourceCategory);
+
+    public bool IsForAi => !IsRuleRouted && !IsTypeSorted && !IsLarge && !IsOrganized;
 }
 
 /// <summary>

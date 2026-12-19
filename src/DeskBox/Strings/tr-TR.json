@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "Daha önce düzenlenenleri de dahil et",
+  "AiOrganize.Preview.NowIn": "şu an: {0}",
   "Settings.SolidColor.Title": "Düz arka plan rengi",
   "Settings.SolidColor.Description": "Hazır veya özel renk seçin; Varsayılan temayı izler.",
   "Settings.SolidColor.Default": "Varsayılan",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "Geri",
   "AiOrganize.Button.Cancel": "İptal",
   "AiOrganize.Category.Existing": "Mevcut pencere öğesi",
-  "AiOrganize.Category.KeepOnDesktop": "Masaüstünde bırak",
+  "AiOrganize.Category.KeepOnDesktop": "Taşıma",
   "AiOrganize.Category.New": "Yeni kategori",
   "AiOrganize.Category.Other": "Diğer uygulamalar",
   "AiOrganize.Status.Assigning": "Simgeler dağıtılıyor…",

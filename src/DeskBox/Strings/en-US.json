@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "Include content organized earlier (to regroup it)",
+  "AiOrganize.Preview.NowIn": "now in {0}",
   "Settings.SolidColor.Title": "Solid background color",
   "Settings.SolidColor.Description": "Pick a preset or your own; Default follows the theme. For light colors, set a dark text color.",
   "Settings.SolidColor.Default": "Default",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "Back",
   "AiOrganize.Button.Cancel": "Cancel",
   "AiOrganize.Category.Existing": "Existing widget",
-  "AiOrganize.Category.KeepOnDesktop": "Keep on desktop",
+  "AiOrganize.Category.KeepOnDesktop": "Do not move",
   "AiOrganize.Category.New": "New category",
   "AiOrganize.Category.Other": "Other apps",
   "AiOrganize.Status.Assigning": "Assigning icons…",

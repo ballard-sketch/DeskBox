@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "Inclure le contenu déjà rangé",
+  "AiOrganize.Preview.NowIn": "actuellement : {0}",
   "Settings.SolidColor.Title": "Couleur du fond uni",
   "Settings.SolidColor.Description": "Choisissez un préréglage ou une couleur ; Par défaut suit le thème.",
   "Settings.SolidColor.Default": "Par défaut",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "Retour",
   "AiOrganize.Button.Cancel": "Annuler",
   "AiOrganize.Category.Existing": "Widget existant",
-  "AiOrganize.Category.KeepOnDesktop": "Laisser sur le bureau",
+  "AiOrganize.Category.KeepOnDesktop": "Ne pas déplacer",
   "AiOrganize.Category.New": "Nouvelle catégorie",
   "AiOrganize.Category.Other": "Autres applis",
   "AiOrganize.Status.Assigning": "Répartition des icônes…",

@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "Incluir o que já foi organizado",
+  "AiOrganize.Preview.NowIn": "agora em {0}",
   "Settings.SolidColor.Title": "Cor do fundo sólido",
   "Settings.SolidColor.Description": "Escolha uma cor pronta ou própria; Padrão segue o tema.",
   "Settings.SolidColor.Default": "Padrão",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "Voltar",
   "AiOrganize.Button.Cancel": "Cancelar",
   "AiOrganize.Category.Existing": "Widget existente",
-  "AiOrganize.Category.KeepOnDesktop": "Manter na área de trabalho",
+  "AiOrganize.Category.KeepOnDesktop": "Não mover",
   "AiOrganize.Category.New": "Nova categoria",
   "AiOrganize.Category.Other": "Outros apps",
   "AiOrganize.Status.Assigning": "Distribuindo ícones…",

@@ -30,6 +30,8 @@ public sealed partial class AiDesktopOrganizeWindow : Window
     private readonly CheckBox _groupTabsBox;
     private readonly CheckBox _hideDesktopBox;
     private readonly CheckBox _fileTypesBox;
+    private readonly CheckBox _includeOrganizedBox;
+    private IReadOnlyList<AiOrganizeMove> _lastMoves = [];
     private readonly Button _organizeButton;
     private readonly Button _undoButton;
     private readonly Button _explodeButton;
@@ -101,6 +103,11 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         {
             Content = _loc.T("AiOrganize.Option.SortByType"),
             IsChecked = store.SortFilesByType
+        };
+        _includeOrganizedBox = new CheckBox
+        {
+            Content = _loc.T("AiOrganize.Option.IncludeOrganized"),
+            IsChecked = true
         };
         _hideDesktopBox = new CheckBox
         {
@@ -180,6 +187,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         panel.Children.Add(categoriesHint);
         panel.Children.Add(_groupTabsBox);
         panel.Children.Add(_fileTypesBox);
+        panel.Children.Add(_includeOrganizedBox);
         // Double-click-to-hide-desktop was removed (Windows has it built in).
         _hideDesktopBox.IsChecked = false;
         panel.Children.Add(_organizeButton);
@@ -244,7 +252,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         _stepHost.IsEnabled = !busy;
         _organizeButton.IsEnabled = !busy;
         _explodeButton.IsEnabled = !busy;
-        _undoButton.IsEnabled = !busy && _lastHistoryId is not null;
+        _undoButton.IsEnabled = !busy && (_lastHistoryId is not null || _lastMoves.Count > 0);
         _progressRing.IsActive = busy;
         _progressRing.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         if (status is not null)
@@ -290,6 +298,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
             AiOrganizeDraft? draft = await service.ProposeAsync(
                 AiOrganizeSettingsStore.Current.Categories,
                 _fileTypesBox.IsChecked == true,
+                _includeOrganizedBox.IsChecked == true,
                 _cts.Token);
             if (_isClosed)
             {
@@ -313,16 +322,23 @@ public sealed partial class AiDesktopOrganizeWindow : Window
 
     private async void UndoButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_isBusy || _lastService is null || _lastHistoryId is null)
+        if (_isBusy || _lastService is null || (_lastHistoryId is null && _lastMoves.Count == 0))
         {
             return;
         }
 
-        string historyId = _lastHistoryId;
+        string? historyId = _lastHistoryId;
         SetBusy(true, _loc.T("AiOrganize.Status.Undoing"));
         try
         {
-            await _lastService.UndoAsync(historyId, _hWnd);
+            // Widget-to-widget moves first: the history undo removes the
+            // widgets it created once they are empty.
+            await _lastService.UndoMovesAsync(_lastMoves);
+            _lastMoves = [];
+            if (historyId is not null)
+            {
+                await _lastService.UndoAsync(historyId, _hWnd);
+            }
             _lastHistoryId = null;
             _lastService = null;
             SetBusy(false, _loc.T("AiOrganize.Result.Undone"));

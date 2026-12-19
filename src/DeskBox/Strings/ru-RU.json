@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "Включить уже упорядоченное",
+  "AiOrganize.Preview.NowIn": "сейчас в: {0}",
   "Settings.SolidColor.Title": "Цвет сплошного фона",
   "Settings.SolidColor.Description": "Выберите готовый или свой цвет; «По умолчанию» следует теме.",
   "Settings.SolidColor.Default": "По умолчанию",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "Назад",
   "AiOrganize.Button.Cancel": "Отмена",
   "AiOrganize.Category.Existing": "Существующий виджет",
-  "AiOrganize.Category.KeepOnDesktop": "Оставить на рабочем столе",
+  "AiOrganize.Category.KeepOnDesktop": "Не перемещать",
   "AiOrganize.Category.New": "Новая категория",
   "AiOrganize.Category.Other": "Прочие приложения",
   "AiOrganize.Status.Assigning": "Распределение значков…",

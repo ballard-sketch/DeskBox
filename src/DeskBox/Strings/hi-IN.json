@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "पहले व्यवस्थित सामग्री भी शामिल करें",
+  "AiOrganize.Preview.NowIn": "अभी {0} में",
   "Settings.SolidColor.Title": "ठोस पृष्ठभूमि का रंग",
   "Settings.SolidColor.Description": "तैयार या अपना रंग चुनें; डिफ़ॉल्ट थीम के अनुसार रहता है।",
   "Settings.SolidColor.Default": "डिफ़ॉल्ट",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "पीछे",
   "AiOrganize.Button.Cancel": "रद्द करें",
   "AiOrganize.Category.Existing": "मौजूदा विजेट",
-  "AiOrganize.Category.KeepOnDesktop": "डेस्कटॉप पर रखें",
+  "AiOrganize.Category.KeepOnDesktop": "न हटाएँ",
   "AiOrganize.Category.New": "नई श्रेणी",
   "AiOrganize.Category.Other": "अन्य ऐप",
   "AiOrganize.Status.Assigning": "आइकन बाँटे जा रहे हैं…",

@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "تضمين المحتوى المرتب سابقًا",
+  "AiOrganize.Preview.NowIn": "موجود الآن في {0}",
   "Settings.SolidColor.Title": "لون الخلفية الموحدة",
   "Settings.SolidColor.Description": "اختر لونًا جاهزًا أو مخصصًا؛ «الافتراضي» يتبع السمة.",
   "Settings.SolidColor.Default": "الافتراضي",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "رجوع",
   "AiOrganize.Button.Cancel": "إلغاء",
   "AiOrganize.Category.Existing": "أداة موجودة",
-  "AiOrganize.Category.KeepOnDesktop": "إبقاء على سطح المكتب",
+  "AiOrganize.Category.KeepOnDesktop": "عدم النقل",
   "AiOrganize.Category.New": "فئة جديدة",
   "AiOrganize.Category.Other": "تطبيقات أخرى",
   "AiOrganize.Status.Assigning": "جارٍ توزيع الأيقونات…",

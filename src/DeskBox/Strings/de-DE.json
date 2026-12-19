@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "Bereits Aufgeräumtes einbeziehen",
+  "AiOrganize.Preview.NowIn": "jetzt in {0}",
   "Settings.SolidColor.Title": "Farbe des Volltonhintergrunds",
   "Settings.SolidColor.Description": "Vorgabe oder eigene Farbe wählen; Standard folgt dem Design.",
   "Settings.SolidColor.Default": "Standard",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "Zurück",
   "AiOrganize.Button.Cancel": "Abbrechen",
   "AiOrganize.Category.Existing": "Vorhandenes Widget",
-  "AiOrganize.Category.KeepOnDesktop": "Auf dem Desktop lassen",
+  "AiOrganize.Category.KeepOnDesktop": "Nicht verschieben",
   "AiOrganize.Category.New": "Neue Kategorie",
   "AiOrganize.Category.Other": "Sonstige Apps",
   "AiOrganize.Status.Assigning": "Symbole werden zugeordnet…",

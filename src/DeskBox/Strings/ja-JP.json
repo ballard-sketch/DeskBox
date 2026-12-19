@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "整理済みの内容も含める（再分類）",
+  "AiOrganize.Preview.NowIn": "現在: {0}",
   "Settings.SolidColor.Title": "単色の背景色",
   "Settings.SolidColor.Description": "プリセットか任意の色を選びます。「既定」はテーマに従います。",
   "Settings.SolidColor.Default": "既定",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "戻る",
   "AiOrganize.Button.Cancel": "キャンセル",
   "AiOrganize.Category.Existing": "既存のウィジェット",
-  "AiOrganize.Category.KeepOnDesktop": "デスクトップに残す",
+  "AiOrganize.Category.KeepOnDesktop": "移動しない",
   "AiOrganize.Category.New": "新しいカテゴリ",
   "AiOrganize.Category.Other": "その他のアプリ",
   "AiOrganize.Status.Assigning": "アイコンを振り分けています…",

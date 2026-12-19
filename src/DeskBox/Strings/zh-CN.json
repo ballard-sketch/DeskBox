@@ -1,4 +1,6 @@
 {
+  "AiOrganize.Option.IncludeOrganized": "包括已经整理过的内容（可重新分组）",
+  "AiOrganize.Preview.NowIn": "现在在：{0}",
   "Settings.SolidColor.Title": "纯色背景颜色",
   "Settings.SolidColor.Description": "选一个预设色或自定义；“默认”跟随主题。浅色背景可在“文字颜色”里调成深色文字。",
   "Settings.SolidColor.Default": "默认",
@@ -47,7 +49,7 @@
   "AiOrganize.Button.Back": "上一步",
   "AiOrganize.Button.Cancel": "取消",
   "AiOrganize.Category.Existing": "已有格子",
-  "AiOrganize.Category.KeepOnDesktop": "留在桌面",
+  "AiOrganize.Category.KeepOnDesktop": "不移动",
   "AiOrganize.Category.New": "新分类",
   "AiOrganize.Category.Other": "其他应用",
   "AiOrganize.Status.Assigning": "正在分配图标…",

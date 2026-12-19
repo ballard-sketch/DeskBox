@@ -5,8 +5,8 @@
 ; ISCC /DDeskBoxNativeAot=1 /DDeskBoxBundledRuntime=1 /DDeskBoxAllowUnsignedOutput=1 /DMyAppReleaseDir=<publish 目录> DeskBox.arm64.iss
 
 #define MyAppName "DeskBox"
-#define MyAppVersion "1.6.4.1"
-#define MyAppVersionInfo "1.6.4.1"
+#define MyAppVersion "1.6.4.2"
+#define MyAppVersionInfo "1.6.4.2"
 #define MyAppPublisher "Tianyu Zhu"
 #define MyAppExeName "DeskBox.exe"
 #define MyAppOutputBaseName "DeskBox_Setup"

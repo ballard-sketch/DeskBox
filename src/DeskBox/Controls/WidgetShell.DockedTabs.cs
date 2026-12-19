@@ -25,7 +25,6 @@ public sealed partial class WidgetShell
             {
                 _dockedTabBar.Visibility = Visibility.Collapsed;
                 ContentCornerClipHost.Margin = new Thickness(0);
-                ShowGroupTitleName(true);
             }
 
             return;
@@ -56,9 +55,10 @@ public sealed partial class WidgetShell
         }
 
         _dockedTabBar.SetOuterCornerRadius(_expandedOuterCornerRadius);
+        _dockedTabBar.SetIconStyle(
+            TitleIconMode, TitleIconAccentColor, _groupPresentation!.TitleDisplayMode);
         _dockedTabBar.SetState(
             style!, _groupPresentation!.Members, _groupPresentation.HoverSwitchEnabled);
-        ShowGroupTitleName(false);
         _dockedTabBar.Visibility = Visibility.Visible;
         double t = WidgetGroupDockedTabBar.Thickness;
         ContentCornerClipHost.Margin = style switch
@@ -67,17 +67,5 @@ public sealed partial class WidgetShell
             WidgetGroupNavigationStyles.TabsRight => new Thickness(0, 0, t, 0),
             _ => new Thickness(0, 0, 0, t)
         };
-    }
-
-    // The docked bar already names the active tab. The title row stays for the
-    // buttons and for dragging the window.
-    private void ShowGroupTitleName(bool visible)
-    {
-        WidgetGroupTitleSwitcher? switcher = visible ? GroupTitleSwitcher : EnsureGroupTitleSwitcher();
-        if (switcher is not null)
-        {
-            switcher.Opacity = visible ? 1 : 0;
-            switcher.IsHitTestVisible = visible;
-        }
     }
 }

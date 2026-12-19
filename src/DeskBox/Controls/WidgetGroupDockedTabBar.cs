@@ -1,4 +1,6 @@
+using DeskBox.Helpers;
 using DeskBox.Models;
+using DeskBox.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
@@ -13,12 +15,14 @@ namespace DeskBox.Controls;
 /// </summary>
 public sealed partial class WidgetGroupDockedTabBar : Grid
 {
-    public const double Thickness = 30;
+    public const double Thickness = 34;
     // Every tab is the same size so each is an equally easy target: its length
     // holds five characters, side by side or stacked.
     // Tabs shrink together down to the minimum so that all of them stay in
     // view; only beyond that does the bar scroll.
-    private const double MaximumTabLength = 88;
+    private const double TextTabLength = 88;
+    private const double IconSpace = 20;
+    private const double IconSize = 14;
     private const double MinimumTabLength = 40;
     private const double TabSpacing = 2;
     private const double EndPadding = 6;
@@ -33,12 +37,16 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
     };
 
     private readonly StackPanel _panel = new();
+    private readonly Border _divider = new() { IsHitTestVisible = false };
     private string _dock = WidgetGroupNavigationStyles.TabsBottom;
     private IReadOnlyList<WidgetGroupMemberPresentation> _members = [];
     private Windows.UI.Color? _primary;
     private Windows.UI.Color? _secondary;
 
-    private double _tabLength = MaximumTabLength;
+    private double _tabLength = TextTabLength;
+    private string _titleIconMode = string.Empty;
+    private Windows.UI.Color _iconAccent;
+    private string _titleDisplayMode = string.Empty;
     private bool _hoverSwitch;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _hoverTimer;
     private (string WidgetId, double Position)? _press;
@@ -54,6 +62,7 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         };
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         _scroller.Content = _panel;
+        Children.Add(_divider);
         Children.Add(_scroller);
     }
 
@@ -85,6 +94,23 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         Rebuild();
     }
 
+    public void SetIconStyle(string titleIconMode, Windows.UI.Color accent, string titleDisplayMode)
+    {
+        _titleIconMode = titleIconMode;
+        _iconAccent = accent;
+        _titleDisplayMode = titleDisplayMode;
+    }
+
+    // Icons and text follow the same group settings as the title-bar tabs.
+    private bool ShowIcon =>
+        _titleDisplayMode != WidgetGroupTitleDisplayModes.TextOnly &&
+        WidgetTitleIconModeNames.NormalizeMode(_titleIconMode) != WidgetTitleIconMode.Hidden;
+
+    private bool ShowText => _titleDisplayMode != WidgetGroupTitleDisplayModes.IconOnly || !ShowIcon;
+
+    private double MaximumTabLength =>
+        (ShowText ? TextTabLength : 24) + (ShowIcon ? IconSpace : 0);
+
     public void SetState(
         string dockStyle,
         IReadOnlyList<WidgetGroupMemberPresentation> members,
@@ -103,9 +129,24 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         _panel.Children.Clear();
         _panel.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
         _panel.Spacing = TabSpacing;
-        _panel.Padding = vertical
-            ? new Thickness(2, EndPadding, 2, EndPadding)
-            : new Thickness(EndPadding, 2, EndPadding, 2);
+        // Tabs stand on the edge that faces the content, as the title-bar tabs do.
+        _panel.Padding = _dock switch
+        {
+            WidgetGroupNavigationStyles.TabsLeft => new Thickness(4, EndPadding, 0, EndPadding),
+            WidgetGroupNavigationStyles.TabsRight => new Thickness(0, EndPadding, 4, EndPadding),
+            _ => new Thickness(EndPadding, 0, EndPadding, 4)
+        };
+        Windows.UI.Color line = _primary ?? Microsoft.UI.Colors.White;
+        _divider.Background = new SolidColorBrush(Windows.UI.Color.FromArgb(0x1A, line.R, line.G, line.B));
+        _divider.Width = vertical ? 1 : double.NaN;
+        _divider.Height = vertical ? double.NaN : 1;
+        _divider.HorizontalAlignment = _dock switch
+        {
+            WidgetGroupNavigationStyles.TabsLeft => HorizontalAlignment.Right,
+            WidgetGroupNavigationStyles.TabsRight => HorizontalAlignment.Left,
+            _ => HorizontalAlignment.Stretch
+        };
+        _divider.VerticalAlignment = vertical ? VerticalAlignment.Stretch : VerticalAlignment.Top;
         _tabLength = ComputeTabLength();
 
         _scroller.HorizontalScrollMode = vertical ? ScrollMode.Disabled : ScrollMode.Enabled;
@@ -150,7 +191,7 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
 
     /// <summary>Characters that fit a tab of the current length.</summary>
     private int NameSlots => Math.Clamp(
-        (int)((_tabLength - 8) / LineHeight), 2, WidgetGroupNavigationStyles.TabNameSlots);
+        (int)((_tabLength - 8 - (ShowIcon ? IconSpace : 0)) / LineHeight), 2, WidgetGroupNavigationStyles.TabNameSlots);
 
     /// <summary>Upright text read from top to bottom, one character per line.</summary>
     private StackPanel CreateStackedLabel(string name, Func<string, TextBlock> createText)
@@ -168,7 +209,7 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
             used += fitsAcross ? LineHeight : width;
             // Mixed single letters and characters can need more lines than
             // their width-based allowance; the tab never grows for them.
-            if (used > _tabLength - 4)
+            if (used > _tabLength - 4 - (ShowIcon ? IconSpace : 0))
             {
                 break;
             }
@@ -215,20 +256,67 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
             FontWeight = weight
         };
 
-        UIElement content;
-        if (vertical)
+        var content = new StackPanel
         {
-            content = CreateStackedLabel(
-                WidgetGroupNavigationStyles.TruncateTabName(member.Name, NameSlots), CreateText);
+            Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsHitTestVisible = false
+        };
+        if (ShowIcon)
+        {
+            var icon = new WidgetTitleIcon
+            {
+                Glyph = member.Glyph,
+                IconKind = member.IconKind,
+                CustomEmoji = member.CustomTitleIconEmoji,
+                CustomImageSource = WidgetTitleIconImageSourceFactory.TryCreate(member.CustomTitleIconImagePath),
+                Mode = _titleIconMode,
+                AccentColor = _iconAccent,
+                IconSize = IconSize,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = !ShowText ? new Thickness(0)
+                    : vertical ? new Thickness(0, 0, 0, 5) : new Thickness(0, 0, 5, 0)
+            };
+            content.Children.Add(icon);
         }
-        else
+
+        if (ShowText && vertical)
+        {
+            content.Children.Add(CreateStackedLabel(
+                WidgetGroupNavigationStyles.TruncateTabName(member.Name, NameSlots), CreateText));
+        }
+        else if (ShowText)
         {
             TextBlock label = CreateText(
                 WidgetGroupNavigationStyles.TruncateTabName(member.Name, NameSlots));
-            label.MaxWidth = _tabLength - 8;
+            label.MaxWidth = _tabLength - 8 - (ShowIcon ? IconSpace : 0);
             label.TextTrimming = TextTrimming.CharacterEllipsis;
-            content = label;
+            content.Children.Add(label);
         }
+
+        // The selected tab is filled and outlined on three sides, open toward
+        // the content; a thin line separates two unselected neighbours.
+        int position = _members.ToList().FindIndex(other => other.WidgetId == member.WidgetId);
+        bool separated = !member.IsActive && position >= 0 && position < _members.Count - 1 &&
+            !_members[position + 1].IsActive;
+        double radius = _tabCornerRadius;
+        CornerRadius corners = _dock switch
+        {
+            WidgetGroupNavigationStyles.TabsLeft => new CornerRadius(radius, 0, 0, radius),
+            WidgetGroupNavigationStyles.TabsRight => new CornerRadius(0, radius, radius, 0),
+            _ => new CornerRadius(0, 0, radius, radius)
+        };
+        Thickness border = member.IsActive
+            ? _dock switch
+            {
+                WidgetGroupNavigationStyles.TabsLeft => new Thickness(1, 1, 0, 1),
+                WidgetGroupNavigationStyles.TabsRight => new Thickness(0, 1, 1, 1),
+                _ => new Thickness(1, 0, 1, 1)
+            }
+            : !separated ? new Thickness(0)
+            : vertical ? new Thickness(0, 0, 0, 1) : new Thickness(0, 0, 1, 0);
 
         var button = new Button
         {
@@ -236,10 +324,12 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
             Padding = new Thickness(0),
             MinHeight = 0,
             MinWidth = 0,
-            BorderThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(_tabCornerRadius),
+            BorderThickness = border,
+            BorderBrush = new SolidColorBrush(Windows.UI.Color.FromArgb(
+                member.IsActive ? (byte)0x33 : (byte)0x1F, primary.R, primary.G, primary.B)),
+            CornerRadius = member.IsActive ? corners : new CornerRadius(0),
             Background = member.IsActive
-                ? (Brush)new SolidColorBrush(Windows.UI.Color.FromArgb(0x33, primary.R, primary.G, primary.B))
+                ? (Brush)new SolidColorBrush(Windows.UI.Color.FromArgb(0x24, primary.R, primary.G, primary.B))
                 : new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             Tag = member.WidgetId
         };

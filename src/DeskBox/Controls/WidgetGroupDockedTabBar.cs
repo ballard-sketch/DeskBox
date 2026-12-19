@@ -13,8 +13,11 @@ namespace DeskBox.Controls;
 public sealed partial class WidgetGroupDockedTabBar : Grid
 {
     public const double Thickness = 30;
-    private const double MaxLabelLength = 140;
-    private const int MaxStackedLines = 10;
+    // Every tab is the same size so each is an equally easy target: its length
+    // holds five characters, side by side or stacked.
+    private const double TabLength = 88;
+    private const double TabBreadth = Thickness - 4;
+    private const double LineHeight = 16;
 
     private readonly ScrollViewer _scroller = new()
     {
@@ -93,36 +96,40 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
     /// <summary>Upright text read from top to bottom, one character per line.</summary>
     private static StackPanel CreateStackedLabel(string name, Func<string, TextBlock> createText)
     {
-        var stack = new StackPanel { Margin = new Thickness(0, 9, 0, 9), IsHitTestVisible = false };
-        IReadOnlyList<string> lines = WidgetGroupNavigationStyles.SplitVerticalLabel(name);
-        for (int index = 0; index < lines.Count; index++)
+        var stack = new StackPanel { IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center };
+        double used = 0;
+        foreach (string line in WidgetGroupNavigationStyles.SplitVerticalLabel(name))
         {
-            bool truncate = index == MaxStackedLines - 1 && lines.Count > MaxStackedLines;
-            TextBlock text = createText(truncate ? "︙" : lines[index]);
+            TextBlock text = createText(line == "…" ? "︙" : line);
+            text.LineHeight = LineHeight;
+            text.LineStackingStrategy = LineStackingStrategy.BlockLineHeight;
             text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             double width = Math.Ceiling(text.DesiredSize.Width);
-            if (width <= Thickness - 6)
-            {
-                stack.Children.Add(text);
-            }
-            else
-            {
-                // A long Latin word does not fit across the bar, so this one
-                // run lies on its side. Rotation does not change layout size,
-                // and a Canvas keeps the text from being squeezed.
-                var host = new Canvas { Width = Thickness - 6, Height = width };
-                Canvas.SetLeft(text, (host.Width - text.DesiredSize.Width) / 2);
-                Canvas.SetTop(text, (host.Height - text.DesiredSize.Height) / 2);
-                text.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
-                text.RenderTransform = new RotateTransform { Angle = 90 };
-                host.Children.Add(text);
-                stack.Children.Add(host);
-            }
-
-            if (truncate)
+            bool fitsAcross = width <= TabBreadth - 2;
+            used += fitsAcross ? LineHeight : width;
+            // Mixed single letters and characters can need more lines than
+            // their width-based allowance; the tab never grows for them.
+            if (used > TabLength - 4)
             {
                 break;
             }
+
+            if (fitsAcross)
+            {
+                stack.Children.Add(text);
+                continue;
+            }
+
+            // A long Latin word does not fit across the bar, so this one run
+            // lies on its side. Rotation does not change layout size, and a
+            // Canvas keeps the text from being squeezed.
+            var host = new Canvas { Width = TabBreadth - 2, Height = width };
+            Canvas.SetLeft(text, (host.Width - text.DesiredSize.Width) / 2);
+            Canvas.SetTop(text, (host.Height - text.DesiredSize.Height) / 2);
+            text.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
+            text.RenderTransform = new RotateTransform { Angle = 90 };
+            host.Children.Add(text);
+            stack.Children.Add(host);
         }
 
         return stack;
@@ -152,14 +159,14 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         UIElement content;
         if (vertical)
         {
-            content = CreateStackedLabel(member.Name, CreateText);
+            content = CreateStackedLabel(
+                WidgetGroupNavigationStyles.TruncateTabName(member.Name), CreateText);
         }
         else
         {
-            TextBlock label = CreateText(member.Name);
-            label.MaxWidth = MaxLabelLength;
+            TextBlock label = CreateText(WidgetGroupNavigationStyles.TruncateTabName(member.Name));
+            label.MaxWidth = TabLength - 8;
             label.TextTrimming = TextTrimming.CharacterEllipsis;
-            label.Margin = new Thickness(10, 0, 10, 0);
             content = label;
         }
 
@@ -176,14 +183,8 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
                 : new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             Tag = member.WidgetId
         };
-        if (!vertical)
-        {
-            button.Height = Thickness - 6;
-        }
-        else
-        {
-            button.Width = Thickness - 4;
-        }
+        button.Width = vertical ? TabBreadth : TabLength;
+        button.Height = vertical ? TabLength : TabBreadth;
 
         ToolTipService.SetToolTip(button, member.Name);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, member.Name);

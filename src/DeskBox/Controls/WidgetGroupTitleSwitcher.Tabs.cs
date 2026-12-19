@@ -473,7 +473,6 @@ public sealed partial class WidgetGroupTitleSwitcher
                 row.Tab.Opacity = 1;
             }
 
-            ApplyGroupTabLayoutMode(row, equalTabs);
             row.Icon.Glyph = member.Glyph;
             row.Icon.IconKind = member.IconKind;
             row.Icon.CustomEmoji = member.CustomTitleIconEmoji;
@@ -486,9 +485,10 @@ public sealed partial class WidgetGroupTitleSwitcher
             row.Icon.Margin = showIcon && showText
                 ? new Thickness(0, 0, 5, 0)
                 : new Thickness(0);
-            row.Title.Text = member.Name;
+            row.Title.Text = WidgetGroupNavigationStyles.TruncateTabName(member.Name);
             row.Title.FontSize = CurrentTitle.FontSize;
             row.Title.Visibility = showText ? Visibility.Visible : Visibility.Collapsed;
+            ApplyGroupTabLayoutMode(row, equalTabs);
             ToolTipService.SetToolTip(row.Tab, member.Name);
             AutomationProperties.SetName(row.Tab, member.Name);
             AutomationProperties.SetPositionInSet(row.Tab, index + 1);
@@ -518,6 +518,7 @@ public sealed partial class WidgetGroupTitleSwitcher
         {
             row.Tab.HorizontalAlignment = HorizontalAlignment.Stretch;
             row.Tab.Margin = new Thickness(0);
+            row.Tab.Width = double.NaN;
             row.Tab.MinWidth = 0;
             row.Tab.MaxWidth = double.PositiveInfinity;
             row.Tab.Padding = new Thickness(8, 0, 8, 0);
@@ -528,11 +529,15 @@ public sealed partial class WidgetGroupTitleSwitcher
         {
             row.Tab.HorizontalAlignment = HorizontalAlignment.Left;
             row.Tab.Margin = new Thickness(0, TabsModeOuterInset, 0, 0);
-            row.Tab.MinWidth = 56;
-            row.Tab.MaxWidth = 160;
+            // All tabs share one width: padding, the icon and five characters.
+            double textWidth = CurrentTitle.FontSize * (WidgetGroupNavigationStyles.TabNameSlots + 0.5);
+            double iconWidth = row.Icon.Visibility == Visibility.Visible ? IconSize + 5 : 0;
+            row.Tab.MinWidth = 0;
+            row.Tab.MaxWidth = double.PositiveInfinity;
+            row.Tab.Width = Math.Ceiling(20 + iconWidth + textWidth);
             row.Tab.Padding = new Thickness(10, 0, 10, 0);
             row.Header.HorizontalAlignment = HorizontalAlignment.Center;
-            row.Title.MaxWidth = MaximumTitleWidth;
+            row.Title.MaxWidth = textWidth;
         }
     }
 

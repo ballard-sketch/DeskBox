@@ -66,6 +66,39 @@ public static class WidgetGroupNavigationStyles
         return lines;
     }
 
+    /// <summary>Every tab has room for this many full-width characters.</summary>
+    public const int TabNameSlots = 5;
+
+    /// <summary>
+    /// Fits a name into a tab: a CJK character fills one slot and two Latin
+    /// letters share one. A longer name ends in an ellipsis.
+    /// </summary>
+    public static string TruncateTabName(string name)
+    {
+        var kept = new System.Text.StringBuilder();
+        var elements = System.Globalization.StringInfo.GetTextElementEnumerator(name);
+        int halfSlots = 0;
+        int fittingLength = 0;
+        while (elements.MoveNext())
+        {
+            string element = elements.GetTextElement();
+            halfSlots += element.Length == 1 && char.IsAscii(element[0]) ? 1 : 2;
+            if (halfSlots > TabNameSlots * 2)
+            {
+                return name[..fittingLength].TrimEnd() + "…";
+            }
+
+            kept.Append(element);
+            // One slot stays free for the ellipsis.
+            if (halfSlots <= (TabNameSlots - 1) * 2)
+            {
+                fittingLength = kept.Length;
+            }
+        }
+
+        return name;
+    }
+
     public static bool UsesEqualWidthTabs(string? value) =>
         value == EqualTabs;
 

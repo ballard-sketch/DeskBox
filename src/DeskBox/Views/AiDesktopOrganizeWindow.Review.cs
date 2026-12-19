@@ -59,10 +59,6 @@ public sealed partial class AiDesktopOrganizeWindow
                 row.Children.Add(removeButton);
                 rows.Children.Add(row);
             }
-
-            addButton.IsEnabled =
-                draft.Categories.Count(category => category.ExistingWidgetId is null) <
-                AiDesktopOrganizeService.MaxCategories;
         }
 
         addButton.Click += (_, _) =>

@@ -32,6 +32,7 @@ public sealed record AiDesktopOrganizeResult(
 /// </summary>
 public sealed class AiDesktopOrganizeService
 {
+    /// <summary>How many categories the AI may invent; the user may define more.</summary>
     public const int MaxCategories = 8;
     private const int MaxNameLength = 24;
     private const int MaxPromptItemNameLength = 48;
@@ -530,11 +531,6 @@ public sealed class AiDesktopOrganizeService
             if (name.Length > 0 && seen.Add(name))
             {
                 result.Add(name);
-            }
-
-            if (result.Count >= MaxCategories)
-            {
-                break;
             }
         }
 

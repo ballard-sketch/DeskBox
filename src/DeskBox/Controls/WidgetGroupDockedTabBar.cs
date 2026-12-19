@@ -44,6 +44,7 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
     private Windows.UI.Color? _secondary;
 
     private double _tabLength = TextTabLength;
+    private double _lastComputedLength;
     private string _titleIconMode = string.Empty;
     private Windows.UI.Color _iconAccent;
     private string _titleDisplayMode = string.Empty;
@@ -55,7 +56,7 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
     {
         SizeChanged += (_, _) =>
         {
-            if (ComputeTabLength() != _tabLength)
+            if (ComputeTabLength() != _lastComputedLength)
             {
                 Rebuild();
             }
@@ -102,14 +103,19 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
     }
 
     // Icons and text follow the same group settings as the title-bar tabs.
-    private bool ShowIcon =>
+    private bool WantsIcon =>
         _titleDisplayMode != WidgetGroupTitleDisplayModes.TextOnly &&
         WidgetTitleIconModeNames.NormalizeMode(_titleIconMode) != WidgetTitleIconMode.Hidden;
 
-    private bool ShowText => _titleDisplayMode != WidgetGroupTitleDisplayModes.IconOnly || !ShowIcon;
+    private bool ShowText => _titleDisplayMode != WidgetGroupTitleDisplayModes.IconOnly || !WantsIcon;
+
+    // Names come first: when the tabs are too short to hold both, the icons go.
+    private bool _iconsFit = true;
+
+    private bool ShowIcon => WantsIcon && _iconsFit;
 
     private double MaximumTabLength =>
-        (ShowText ? TextTabLength : 24) + (ShowIcon ? IconSpace : 0);
+        (ShowText ? TextTabLength : 24) + (WantsIcon ? IconSpace : 0);
 
     public void SetState(
         string dockStyle,
@@ -147,7 +153,12 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
             _ => HorizontalAlignment.Stretch
         };
         _divider.VerticalAlignment = vertical ? VerticalAlignment.Stretch : VerticalAlignment.Top;
-        _tabLength = ComputeTabLength();
+        _tabLength = _lastComputedLength = ComputeTabLength();
+        _iconsFit = !ShowText || _tabLength >= LongestNameLength(vertical) + IconSpace + 8;
+        if (!_iconsFit)
+        {
+            _tabLength = Math.Min(_tabLength, TextTabLength);
+        }
 
         _scroller.HorizontalScrollMode = vertical ? ScrollMode.Disabled : ScrollMode.Enabled;
         _scroller.VerticalScrollMode = vertical ? ScrollMode.Enabled : ScrollMode.Disabled;
@@ -188,6 +199,14 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         double each = (available - EndPadding * 2 - TabSpacing * (_members.Count - 1)) / _members.Count;
         return Math.Clamp(Math.Floor(each), MinimumTabLength, MaximumTabLength);
     }
+
+    private double LongestNameLength(bool vertical) => _members
+        .Select(member => WidgetGroupNavigationStyles.TruncateTabName(member.Name))
+        .Select(name => vertical
+            ? WidgetGroupNavigationStyles.SplitVerticalLabel(name).Count * LineHeight
+            : name.Sum(character => char.IsAscii(character) ? 7.0 : 12.0))
+        .DefaultIfEmpty(0)
+        .Max();
 
     /// <summary>Characters that fit a tab of the current length.</summary>
     private int NameSlots => Math.Clamp(

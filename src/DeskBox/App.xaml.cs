@@ -2742,9 +2742,14 @@ public partial class App : Application
         DrainLogQueue();
     }
 
+    // This is a personal fork: the update feed serves the official build, and
+    // installing it would silently replace the features added here.
+    private static readonly bool OfficialUpdatePromptsEnabled = false;
+
     private void ScheduleBackgroundUpdateCheck()
     {
-        if (DistributionService.IsMicrosoftStore || DistributionService.IsPackaged)
+        if (!OfficialUpdatePromptsEnabled ||
+            DistributionService.IsMicrosoftStore || DistributionService.IsPackaged)
         {
             return;
         }

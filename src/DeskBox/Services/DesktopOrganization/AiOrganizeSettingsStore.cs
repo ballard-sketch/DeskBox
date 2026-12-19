@@ -41,15 +41,23 @@ public sealed class AiOrganizeSettingsStore
     /// <summary>Merge the created widgets into one tabbed group after organizing.</summary>
     public bool GroupIntoTabs { get; private set; } = true;
 
+    /// <summary>Folders, pictures, archives and documents get their own tab group.</summary>
+    public bool SortFilesByType { get; private set; } = true;
+
     /// <summary>Double-clicking a blank desktop spot hides/shows the desktop icons.</summary>
     public bool DoubleClickHidesDesktop { get; private set; }
 
-    public void Update(IEnumerable<string> categories, bool groupIntoTabs, bool doubleClickHidesDesktop)
+    public void Update(
+        IEnumerable<string> categories,
+        bool groupIntoTabs,
+        bool doubleClickHidesDesktop,
+        bool sortFilesByType = true)
     {
         lock (Gate)
         {
             Categories = AiDesktopOrganizeService.NormalizeCategoryNames(categories.ToList());
             GroupIntoTabs = groupIntoTabs;
+            SortFilesByType = sortFilesByType;
             DoubleClickHidesDesktop = doubleClickHidesDesktop;
             Save();
         }
@@ -86,6 +94,12 @@ public sealed class AiOrganizeSettingsStore
                 GroupIntoTabs = group.GetBoolean();
             }
 
+            if (root.TryGetProperty("sortFilesByType", out JsonElement byType) &&
+                byType.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            {
+                SortFilesByType = byType.GetBoolean();
+            }
+
             if (root.TryGetProperty("doubleClickHidesDesktop", out JsonElement hide) &&
                 hide.ValueKind is JsonValueKind.True or JsonValueKind.False)
             {
@@ -114,6 +128,7 @@ public sealed class AiOrganizeSettingsStore
 
                 writer.WriteEndArray();
                 writer.WriteBoolean("groupIntoTabs", GroupIntoTabs);
+                writer.WriteBoolean("sortFilesByType", SortFilesByType);
                 writer.WriteBoolean("doubleClickHidesDesktop", DoubleClickHidesDesktop);
                 writer.WriteEndObject();
             }

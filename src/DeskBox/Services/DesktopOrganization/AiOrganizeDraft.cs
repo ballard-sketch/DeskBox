@@ -9,6 +9,12 @@ public sealed class AiOrganizeCategory(string name, string? existingWidgetId = n
 
     /// <summary>Set for widgets that already exist; those cannot be renamed here.</summary>
     public string? ExistingWidgetId { get; } = existingWidgetId;
+
+    /// <summary>A fixed box for files of one kind; these form their own tab group.</summary>
+    public bool IsFileType { get; set; }
+
+    /// <summary>The widget this category was moved into.</summary>
+    public string? TargetWidgetId { get; set; }
 }
 
 public sealed class AiOrganizeDraftItem(
@@ -22,6 +28,13 @@ public sealed class AiOrganizeDraftItem(
     public AiOrganizeCategory? Category { get; set; } = category;
 
     public bool IsRuleRouted { get; } = isRuleRouted;
+
+    public bool IsTypeSorted { get; set; }
+
+    /// <summary>So large that it stays put unless the user picks a box for it.</summary>
+    public bool IsLarge { get; set; }
+
+    public bool IsForAi => !IsRuleRouted && !IsTypeSorted && !IsLarge;
 }
 
 /// <summary>
@@ -50,7 +63,7 @@ public sealed class AiOrganizeDraft(DesktopOrganizationPlan basePlan)
     public void RememberCategories() => _categorySignature = BuildSignature();
 
     public AiOrganizeCategory? FindCategory(string name) =>
-        Categories.FirstOrDefault(category =>
+        Categories.FirstOrDefault(category => !category.IsFileType &&
             string.Equals(category.Name, name, StringComparison.OrdinalIgnoreCase));
 
     public AiOrganizeCategory AddCategory(string name, string? existingWidgetId = null)
@@ -79,11 +92,12 @@ public sealed class AiOrganizeDraft(DesktopOrganizationPlan basePlan)
     public void ApplyCategoryEdits()
     {
         var kept = new Dictionary<string, AiOrganizeCategory>(StringComparer.OrdinalIgnoreCase);
+        static string Key(AiOrganizeCategory category) => (category.IsFileType ? "T:" : "A:") + category.Name;
         foreach (AiOrganizeCategory category in Categories.ToList())
         {
             if (category.ExistingWidgetId is not null)
             {
-                kept.TryAdd(category.Name, category);
+                kept.TryAdd(Key(category), category);
                 continue;
             }
 
@@ -92,11 +106,11 @@ public sealed class AiOrganizeDraft(DesktopOrganizationPlan basePlan)
             {
                 RemoveCategory(category);
             }
-            else if (!kept.TryAdd(category.Name, category))
+            else if (!kept.TryAdd(Key(category), category))
             {
                 foreach (AiOrganizeDraftItem item in Items.Where(item => ReferenceEquals(item.Category, category)))
                 {
-                    item.Category = kept[category.Name];
+                    item.Category = kept[Key(category)];
                 }
 
                 Categories.Remove(category);
@@ -105,5 +119,5 @@ public sealed class AiOrganizeDraft(DesktopOrganizationPlan basePlan)
     }
 
     private string BuildSignature() =>
-        string.Join("\n", Categories.Select(category => category.Name));
+        string.Join("\n", Categories.Where(category => !category.IsFileType).Select(category => category.Name));
 }

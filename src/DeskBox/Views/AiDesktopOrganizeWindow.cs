@@ -29,6 +29,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
     private readonly TextBox _categoriesBox;
     private readonly CheckBox _groupTabsBox;
     private readonly CheckBox _hideDesktopBox;
+    private readonly CheckBox _fileTypesBox;
     private readonly Button _organizeButton;
     private readonly Button _undoButton;
     private readonly Button _explodeButton;
@@ -95,6 +96,11 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         {
             Content = _loc.T("AiOrganize.Option.GroupTabs"),
             IsChecked = store.GroupIntoTabs
+        };
+        _fileTypesBox = new CheckBox
+        {
+            Content = _loc.T("AiOrganize.Option.SortByType"),
+            IsChecked = store.SortFilesByType
         };
         _hideDesktopBox = new CheckBox
         {
@@ -173,6 +179,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         panel.Children.Add(_categoriesBox);
         panel.Children.Add(categoriesHint);
         panel.Children.Add(_groupTabsBox);
+        panel.Children.Add(_fileTypesBox);
         // Double-click-to-hide-desktop was removed (Windows has it built in).
         _hideDesktopBox.IsChecked = false;
         panel.Children.Add(_organizeButton);
@@ -267,7 +274,8 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         AiOrganizeSettingsStore.Current.Update(
             ParseCategories(),
             _groupTabsBox.IsChecked == true,
-            hide);
+            hide,
+            _fileTypesBox.IsChecked == true);
         if (hide)
         {
             // The blank-desktop double click needs the global mouse hook.
@@ -291,6 +299,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
             AiDesktopOrganizeService service = _app.CreateAiDesktopOrganizeService();
             AiOrganizeDraft? draft = await service.ProposeAsync(
                 AiOrganizeSettingsStore.Current.Categories,
+                _fileTypesBox.IsChecked == true,
                 _cts.Token);
             if (_isClosed)
             {

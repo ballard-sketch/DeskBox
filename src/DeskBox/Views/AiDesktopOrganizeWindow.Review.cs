@@ -32,16 +32,18 @@ public sealed partial class AiDesktopOrganizeWindow
                 var nameBox = new TextBox
                 {
                     Text = category.Name,
-                    IsReadOnly = category.ExistingWidgetId is not null
+                    IsReadOnly = category.ExistingWidgetId is not null || category.IsFileType
                 };
                 nameBox.TextChanged += (_, _) => category.Name = nameBox.Text;
                 row.Children.Add(nameBox);
 
-                if (category.ExistingWidgetId is not null)
+                if (category.ExistingWidgetId is not null || category.IsFileType)
                 {
                     var existingLabel = new TextBlock
                     {
-                        Text = _loc.T("AiOrganize.Category.Existing"),
+                        Text = _loc.T(category.IsFileType
+                            ? "AiOrganize.Category.ByType"
+                            : "AiOrganize.Category.Existing"),
                         VerticalAlignment = VerticalAlignment.Center,
                         Opacity = 0.65
                     };
@@ -140,6 +142,34 @@ public sealed partial class AiDesktopOrganizeWindow
             }
         }
 
+        var selected = new HashSet<AiOrganizeDraftItem>();
+        var moveSelected = new ComboBox
+        {
+            PlaceholderText = _loc.T("AiOrganize.Preview.MoveSelected"),
+            MinWidth = 200
+        };
+        foreach (string option in destinations)
+        {
+            moveSelected.Items.Add(option);
+        }
+
+        moveSelected.SelectionChanged += (_, _) =>
+        {
+            int index = moveSelected.SelectedIndex;
+            if (index < 0 || selected.Count == 0)
+            {
+                return;
+            }
+
+            foreach (AiOrganizeDraftItem item in selected)
+            {
+                item.Category = index > 0 ? draft.Categories[index - 1] : null;
+            }
+
+            ShowPreviewStep(service, draft);
+        };
+        panel.Children.Add(moveSelected);
+
         // Rows stay where they are when reassigned, so the list does not jump
         // under the pointer; the header counts follow the selections.
         IEnumerable<AiOrganizeCategory?> groups = draft.Categories
@@ -160,15 +190,23 @@ public sealed partial class AiDesktopOrganizeWindow
                          .OrderBy(item => item.Snapshot.Name, StringComparer.CurrentCultureIgnoreCase))
             {
                 var row = new Grid { ColumnSpacing = 8 };
+                row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(180) });
+                var select = new CheckBox { MinWidth = 0 };
+                select.Checked += (_, _) => selected.Add(item);
+                select.Unchecked += (_, _) => selected.Remove(item);
+                row.Children.Add(select);
                 var name = new TextBlock
                 {
-                    Text = item.Snapshot.Name,
+                    Text = item.IsLarge
+                        ? $"{item.Snapshot.Name}  ({_loc.T("AiOrganize.Preview.Large")})"
+                        : item.Snapshot.Name,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 ToolTipService.SetToolTip(name, item.Snapshot.SourcePath);
+                Grid.SetColumn(name, 1);
                 row.Children.Add(name);
 
                 var destination = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
@@ -186,7 +224,7 @@ public sealed partial class AiDesktopOrganizeWindow
                     item.Category = index > 0 ? draft.Categories[index - 1] : null;
                     UpdateCounts();
                 };
-                Grid.SetColumn(destination, 1);
+                Grid.SetColumn(destination, 2);
                 row.Children.Add(destination);
                 panel.Children.Add(row);
             }

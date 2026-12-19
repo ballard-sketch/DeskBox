@@ -39,7 +39,7 @@
   "AiOrganize.Button.Workbench": "開啟整理工作台",
   "AiOrganize.Status.Working": "正在掃描桌面並產生分類…",
   "AiOrganize.Step.Categories.Title": "第 1 步：確認分類",
-  "AiOrganize.Step.Categories.Hint": "可以重新命名、刪除或新增分類。目前還沒有移動任何檔案。",
+  "AiOrganize.Step.Categories.Hint": "可以重新命名、刪除或新增分類。目前還沒有移動任何檔案。已整理的圖示保持原位；新增分類後，只會挑出更合適的圖示放入。",
   "AiOrganize.Step.Preview.Title": "第 2 步：預覽分配結果",
   "AiOrganize.Step.Preview.Hint": "檢查每個圖示的去向，可以改到別的分類或留在桌面。按「確認整理」後才會移動檔案。",
   "AiOrganize.Button.AddCategory": "新增分類",

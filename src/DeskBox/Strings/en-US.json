@@ -39,7 +39,7 @@
   "AiOrganize.Button.Workbench": "Open organize workbench",
   "AiOrganize.Status.Working": "Scanning the desktop and suggesting categories…",
   "AiOrganize.Step.Categories.Title": "Step 1: confirm the categories",
-  "AiOrganize.Step.Categories.Hint": "Rename, remove or add categories. No files have been moved yet.",
+  "AiOrganize.Step.Categories.Hint": "Rename, remove or add categories. No files have been moved yet. Organized icons stay put; only those that fit a newly added category better are moved into it.",
   "AiOrganize.Step.Preview.Title": "Step 2: preview the assignment",
   "AiOrganize.Step.Preview.Hint": "Check where each icon goes; move it to another category or keep it on the desktop. Files move only after you confirm.",
   "AiOrganize.Button.AddCategory": "Add category",

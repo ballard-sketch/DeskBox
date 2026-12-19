@@ -39,7 +39,7 @@
   "AiOrganize.Button.Workbench": "打开整理工作台",
   "AiOrganize.Status.Working": "正在扫描桌面并生成分类…",
   "AiOrganize.Step.Categories.Title": "第 1 步：确认分类",
-  "AiOrganize.Step.Categories.Hint": "可以改名、删除或添加分类。现在还没有移动任何文件。",
+  "AiOrganize.Step.Categories.Hint": "可以改名、删除或添加分类。现在还没有移动任何文件。整理过的图标原地不动；新建分类后，只会把更适合的图标挑进去。",
   "AiOrganize.Step.Preview.Title": "第 2 步：预览分配结果",
   "AiOrganize.Step.Preview.Hint": "检查每个图标的去向，可以改到别的分类或留在桌面。点“确认整理”后才会移动文件。",
   "AiOrganize.Button.AddCategory": "添加分类",

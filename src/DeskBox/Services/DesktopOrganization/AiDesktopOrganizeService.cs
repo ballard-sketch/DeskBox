@@ -211,7 +211,71 @@ public sealed class AiDesktopOrganizeService
             return;
         }
 
+        if (!await TryPickForNewCategoriesAsync(draft, cancellationToken))
+        {
+            return;
+        }
+
         draft.RememberCategories();
+    }
+
+    /// <summary>
+    /// When the user added categories while regrouping, moves into them only
+    /// the organized icons that fit them better than any existing box. All
+    /// others stay exactly where they are.
+    /// </summary>
+    private async Task<bool> TryPickForNewCategoriesAsync(
+        AiOrganizeDraft draft,
+        CancellationToken cancellationToken)
+    {
+        List<AiOrganizeCategory> apps = draft.Categories.Where(category => !category.IsFileType).ToList();
+        List<AiOrganizeDraftItem> organized = draft.Items
+            .Where(item => item.IsOrganized && !item.IsTypeSorted)
+            .ToList();
+
+        // A removed category must not leave its items marked as homeless.
+        foreach (AiOrganizeDraftItem item in organized.Where(item => item.Category is null))
+        {
+            item.Category = item.SourceCategory;
+        }
+
+        if (organized.Count == 0 || apps.All(category => category.ExistingWidgetId is not null))
+        {
+            return true;
+        }
+
+        if (!IsAiConfigured)
+        {
+            draft.AiError = _localizationService.T("AiOrganize.Error.NotConfigured");
+            return true;
+        }
+
+        (List<AiCategoryBucket>? buckets, string? error) = await ClassifyWithAiAsync(
+            organized.Select(item => item.Snapshot).ToList(),
+            apps.Select(category => category.Name).ToList(),
+            cancellationToken);
+        if (buckets is null)
+        {
+            draft.AiError = error;
+            return false;
+        }
+
+        draft.UsedAi = true;
+        var byPath = organized.ToDictionary(item => item.Snapshot.SourcePath, StringComparer.OrdinalIgnoreCase);
+        foreach (AiCategoryBucket bucket in buckets)
+        {
+            if (draft.FindCategory(bucket.Name) is not { ExistingWidgetId: null } added)
+            {
+                continue;
+            }
+
+            foreach (DesktopOrganizationFileSnapshot item in bucket.Items)
+            {
+                byPath[item.SourcePath].Category = added;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>Step three: moves the files exactly as previewed and confirmed.</summary>

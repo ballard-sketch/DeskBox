@@ -22,7 +22,8 @@ public sealed record AiDesktopOrganizeResult(
     string? Message);
 
 /// <summary>
-/// One-button "AI desktop organization": classifies the files and shortcuts on
+/// "AI desktop organization" in three confirmed steps (propose categories,
+/// assign icons, execute): classifies the files and shortcuts on
 /// the desktop with the configured AI provider (using the user's own categories
 /// when defined, otherwise inventing suitable ones), moves them into new file
 /// widgets through the regular, undoable organization transaction, and finally
@@ -58,77 +59,128 @@ public sealed class AiDesktopOrganizeService
 
     public bool IsAiConfigured => _aiService.HasAnyConfiguredProvider();
 
-    public async Task<AiDesktopOrganizeResult> OrganizeAsync(
+    /// <summary>
+    /// Step one: scans the desktop and proposes categories. Moves nothing.
+    /// Returns null when there is nothing to organize.
+    /// </summary>
+    public async Task<AiOrganizeDraft?> ProposeAsync(
         IReadOnlyList<string> userCategories,
+        CancellationToken cancellationToken = default)
+    {
+        DesktopOrganizationPlan basePlan = await _coordinator.BuildPlanAsync(
+            includeSlowItems: false,
+            cancellationToken);
+
+        // The default plan leaves the public desktop, folders and anything
+        // past the quick-batch limit on the desktop. An AI organization must
+        // not strand icons, so opt all of them in.
+        string[] optInPaths = (basePlan.SourceItems.Count > 0
+                ? basePlan.SourceItems
+                : basePlan.Targets.SelectMany(target => target.Items).Concat(basePlan.ExcludedItems))
+            .Where(item => item.ExclusionReason is
+                DesktopOrganizationExclusionReason.Folder or
+                DesktopOrganizationExclusionReason.BatchLimit)
+            .Select(item => item.SourcePath)
+            .ToArray();
+        basePlan = _coordinator.CreatePreviewPlanWithOptionalItems(
+            basePlan,
+            optInPaths,
+            includePersonalDesktop: true,
+            includePublicDesktop: true);
+
+        if (!basePlan.Targets.Any(target => target.Items.Count > 0))
+        {
+            return null;
+        }
+
+        var draft = new AiOrganizeDraft(basePlan);
+        Dictionary<string, WidgetConfig> organized =
+            FindExistingOrganizedWidgets(basePlan.StorageRootPath);
+        foreach ((string name, WidgetConfig widget) in organized)
+        {
+            draft.Categories.Add(new AiOrganizeCategory(name, widget.Id));
+            draft.OrganizedWidgetIds.Add(widget.Id);
+        }
+
+        foreach (string name in NormalizeCategoryNames(userCategories))
+        {
+            draft.FindOrAddCategory(name);
+        }
+
+        // Items already routed to an existing widget by the user's own rules
+        // keep that destination unless the user changes it in the preview.
+        foreach (DesktopOrganizationTargetPlan target in basePlan.Targets.Where(target => !target.CreatesWidget))
+        {
+            AiOrganizeCategory category =
+                draft.Categories.FirstOrDefault(c => c.ExistingWidgetId == target.TargetWidgetId) ??
+                draft.AddCategory(target.SuggestedDisplayName, target.TargetWidgetId);
+            draft.Items.AddRange(target.Items.Select(item =>
+                new AiOrganizeDraftItem(item, category, isRuleRouted: true)));
+        }
+
+        List<DesktopOrganizationTargetPlan> creating =
+            basePlan.Targets.Where(target => target.CreatesWidget).ToList();
+        draft.Items.AddRange(creating
+            .SelectMany(target => target.Items)
+            .Select(item => new AiOrganizeDraftItem(item, null, isRuleRouted: false)));
+
+        List<AiOrganizeDraftItem> pool = draft.Items.Where(item => !item.IsRuleRouted).ToList();
+        if (pool.Count > 0 && !await TryAssignWithAiAsync(
+                draft, pool, addMissingCategories: true, cancellationToken))
+        {
+            // Without AI the built-in type classification is the proposal.
+            var byPath = pool.ToDictionary(item => item.Snapshot.SourcePath, StringComparer.OrdinalIgnoreCase);
+            foreach (DesktopOrganizationTargetPlan target in creating)
+            {
+                AiOrganizeCategory category = draft.FindOrAddCategory(
+                    CleanCategoryName(target.SuggestedDisplayName));
+                foreach (DesktopOrganizationFileSnapshot item in target.Items)
+                {
+                    byPath[item.SourcePath].Category = category;
+                }
+            }
+        }
+
+        draft.RememberCategories();
+        return draft;
+    }
+
+    /// <summary>
+    /// Step two: sorts the icons into the categories the user confirmed. Moves
+    /// nothing. The proposal is reused when the categories were not edited.
+    /// </summary>
+    public async Task AssignAsync(AiOrganizeDraft draft, CancellationToken cancellationToken = default)
+    {
+        draft.ApplyCategoryEdits();
+        if (!draft.CategoriesChanged)
+        {
+            return;
+        }
+
+        List<AiOrganizeDraftItem> pool = draft.Items
+            .Where(item => !item.IsRuleRouted || item.Category is null)
+            .ToList();
+        // On failure the current assignment stays (the preview shows it) and
+        // the categories count as changed, so the next attempt asks again.
+        if (pool.Count > 0 && draft.Categories.Count > 0 &&
+            !await TryAssignWithAiAsync(draft, pool, addMissingCategories: false, cancellationToken))
+        {
+            return;
+        }
+
+        draft.RememberCategories();
+    }
+
+    /// <summary>Step three: moves the files exactly as previewed and confirmed.</summary>
+    public async Task<AiDesktopOrganizeResult> ExecuteAsync(
+        AiOrganizeDraft draft,
         bool groupIntoTabs,
         IntPtr ownerWindowHandle = default,
         CancellationToken cancellationToken = default)
     {
         try
         {
-            DesktopOrganizationPlan basePlan = await _coordinator.BuildPlanAsync(
-                includeSlowItems: false,
-                cancellationToken);
-
-            // The default plan leaves the public desktop, folders and anything
-            // past the quick-batch limit on the desktop. A one-button AI
-            // organization must not strand icons, so opt all of them in.
-            string[] optInPaths = (basePlan.SourceItems.Count > 0
-                    ? basePlan.SourceItems
-                    : basePlan.Targets.SelectMany(target => target.Items).Concat(basePlan.ExcludedItems))
-                .Where(item => item.ExclusionReason is
-                    DesktopOrganizationExclusionReason.Folder or
-                    DesktopOrganizationExclusionReason.BatchLimit)
-                .Select(item => item.SourcePath)
-                .ToArray();
-            basePlan = _coordinator.CreatePreviewPlanWithOptionalItems(
-                basePlan,
-                optInPaths,
-                includePersonalDesktop: true,
-                includePublicDesktop: true);
-
-            // Items already routed to an existing widget by the user's own
-            // rules keep their destination; only the items that would create
-            // brand-new widgets are re-bucketed by the AI.
-            List<DesktopOrganizationTargetPlan> keptTargets =
-                basePlan.Targets.Where(target => !target.CreatesWidget).ToList();
-            List<DesktopOrganizationFileSnapshot> pool = basePlan.Targets
-                .Where(target => target.CreatesWidget)
-                .SelectMany(target => target.Items)
-                .ToList();
-
-            if (pool.Count == 0)
-            {
-                return new AiDesktopOrganizeResult(
-                    AiDesktopOrganizeOutcome.NothingToOrganize, 0, 0, false, false, null,
-                    _localizationService.T("AiOrganize.Result.Nothing"));
-            }
-
-            // Incremental mode: when earlier organizations already produced
-            // category widgets, new icons are only sorted into those.
-            Dictionary<string, WidgetConfig> existingByName =
-                FindExistingOrganizedWidgets(basePlan.StorageRootPath);
-            List<string> categories = existingByName.Count > 0
-                ? existingByName.Keys.ToList()
-                : NormalizeCategoryNames(userCategories);
-            bool usedAi = false;
-            string? aiError = null;
-            List<AiCategoryBucket>? buckets = null;
-
-            if (IsAiConfigured)
-            {
-                (buckets, aiError) = await ClassifyWithAiAsync(pool, categories, cancellationToken);
-                usedAi = buckets is not null;
-            }
-            else
-            {
-                aiError = _localizationService.T("AiOrganize.Error.NotConfigured");
-            }
-
-            List<DesktopOrganizationTargetPlan> newTargets = usedAi
-                ? BuildAiTargets(basePlan, buckets!, existingByName)
-                : basePlan.Targets.Where(target => target.CreatesWidget).ToList();
-
+            DesktopOrganizationPlan basePlan = draft.BasePlan;
             var plan = new DesktopOrganizationPlan
             {
                 Id = Guid.NewGuid().ToString("N"),
@@ -139,7 +191,7 @@ public sealed class AiDesktopOrganizeService
                 IncludePublicDesktop = basePlan.IncludePublicDesktop,
                 SourceItems = basePlan.SourceItems,
                 StorageRootPath = basePlan.StorageRootPath,
-                Targets = keptTargets.Concat(newTargets).ToList(),
+                Targets = BuildTargets(draft),
                 ExcludedItems = basePlan.ExcludedItems
             };
 
@@ -148,7 +200,7 @@ public sealed class AiDesktopOrganizeService
             if (executionPlan.Targets.Count == 0)
             {
                 return new AiDesktopOrganizeResult(
-                    AiDesktopOrganizeOutcome.NothingToOrganize, 0, 0, usedAi, false, null,
+                    AiDesktopOrganizeOutcome.NothingToOrganize, 0, 0, draft.UsedAi, false, null,
                     _localizationService.T("AiOrganize.Result.Nothing"));
             }
 
@@ -164,20 +216,20 @@ public sealed class AiDesktopOrganizeService
             {
                 grouped = await TryGroupIntoTabsAsync(
                     execution.CreatedWidgets.Select(widget => widget.Id).ToList(),
-                    existingByName.Values.Select(widget => widget.Id).ToList());
+                    draft.OrganizedWidgetIds);
             }
 
             int moved = execution.CompletedItems.Count;
-            string message = usedAi
+            string message = draft.AiError is null
                 ? _localizationService.Format(
                     "AiOrganize.Result.DoneAi", moved, executionPlan.Targets.Count)
                 : _localizationService.Format(
-                    "AiOrganize.Result.DoneFallback", moved, executionPlan.Targets.Count, aiError ?? string.Empty);
+                    "AiOrganize.Result.DoneFallback", moved, executionPlan.Targets.Count, draft.AiError ?? string.Empty);
             return new AiDesktopOrganizeResult(
                 AiDesktopOrganizeOutcome.Completed,
                 moved,
                 executionPlan.Targets.Count,
-                usedAi,
+                draft.UsedAi,
                 grouped,
                 execution.History.Id,
                 message);
@@ -193,6 +245,51 @@ public sealed class AiDesktopOrganizeService
             return new AiDesktopOrganizeResult(
                 AiDesktopOrganizeOutcome.Failed, 0, 0, false, false, null, ex.Message);
         }
+    }
+
+    private async Task<bool> TryAssignWithAiAsync(
+        AiOrganizeDraft draft,
+        IReadOnlyList<AiOrganizeDraftItem> pool,
+        bool addMissingCategories,
+        CancellationToken cancellationToken)
+    {
+        if (!IsAiConfigured)
+        {
+            draft.AiError = _localizationService.T("AiOrganize.Error.NotConfigured");
+            return false;
+        }
+
+        (List<AiCategoryBucket>? buckets, string? error) = await ClassifyWithAiAsync(
+            pool.Select(item => item.Snapshot).ToList(),
+            draft.Categories.Select(category => category.Name).ToList(),
+            cancellationToken);
+        if (buckets is null)
+        {
+            draft.AiError = error;
+            return false;
+        }
+
+        draft.UsedAi = true;
+        draft.AiError = null;
+        var byPath = pool.ToDictionary(item => item.Snapshot.SourcePath, StringComparer.OrdinalIgnoreCase);
+        foreach (AiCategoryBucket bucket in buckets)
+        {
+            bool isFallback = string.Equals(bucket.Name, FallbackCategoryName, StringComparison.OrdinalIgnoreCase);
+            string name = isFallback
+                ? CleanCategoryName(_localizationService.T("AiOrganize.Category.Other"))
+                : bucket.Name;
+            // After the user confirmed the categories nothing new is added:
+            // what fits none of them stays on the desktop.
+            AiOrganizeCategory? category = addMissingCategories
+                ? draft.FindOrAddCategory(name)
+                : draft.FindCategory(name) ?? draft.FindCategory(bucket.Name);
+            foreach (DesktopOrganizationFileSnapshot item in bucket.Items)
+            {
+                byPath[item.SourcePath].Category = category;
+            }
+        }
+
+        return true;
     }
 
     public Task UndoAsync(string historyId, IntPtr ownerWindowHandle = default) =>
@@ -370,7 +467,8 @@ public sealed class AiDesktopOrganizeService
             }
 
             buckets.RemoveAll(bucket => bucket.Items.Count == 0);
-            LimitBucketCount(buckets);
+            // Confirmed category lists may exceed the budget for invented ones.
+            LimitBucketCount(buckets, Math.Max(MaxCategories, userCategories.Count + 1));
             if (buckets.Count == 0)
             {
                 error = "AI response contained no usable category";
@@ -390,9 +488,9 @@ public sealed class AiDesktopOrganizeService
     /// Folds the smallest buckets into the catch-all bucket until the
     /// category budget is respected.
     /// </summary>
-    private static void LimitBucketCount(List<AiCategoryBucket> buckets)
+    private static void LimitBucketCount(List<AiCategoryBucket> buckets, int limit)
     {
-        while (buckets.Count > MaxCategories)
+        while (buckets.Count > limit)
         {
             AiCategoryBucket? other = buckets.FirstOrDefault(bucket =>
                 string.Equals(bucket.Name, FallbackCategoryName, StringComparison.OrdinalIgnoreCase));
@@ -471,52 +569,51 @@ public sealed class AiDesktopOrganizeService
         return result;
     }
 
-    private List<DesktopOrganizationTargetPlan> BuildAiTargets(
-        DesktopOrganizationPlan basePlan,
-        IReadOnlyList<AiCategoryBucket> buckets,
-        IReadOnlyDictionary<string, WidgetConfig> existingByName)
+    private List<DesktopOrganizationTargetPlan> BuildTargets(AiOrganizeDraft draft)
     {
+        IReadOnlyDictionary<string, WidgetConfig> widgetsById = _coordinator.GetActiveFileWidgetsById();
         var reservedDirectories = _settingsService.Settings.WidgetLayout.Widgets
             .Where(widget => !string.IsNullOrWhiteSpace(widget.MappedFolderPath))
             .Select(widget => Path.TrimEndingDirectorySeparator(Path.GetFullPath(widget.MappedFolderPath!)))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        var targets = new List<DesktopOrganizationTargetPlan>(buckets.Count);
-        for (int index = 0; index < buckets.Count; index++)
+        var targets = new List<DesktopOrganizationTargetPlan>();
+        foreach (AiOrganizeCategory category in draft.Categories)
         {
-            AiCategoryBucket bucket = buckets[index];
-            if (existingByName.TryGetValue(bucket.Name, out WidgetConfig? existingWidget))
+            List<DesktopOrganizationFileSnapshot> items = draft.Items
+                .Where(item => ReferenceEquals(item.Category, category))
+                .Select(item => item.Snapshot)
+                .ToList();
+            if (items.Count == 0)
             {
-                targets.Add(new DesktopOrganizationTargetPlan
-                {
-                    SourceBucketId = $"ai:{index}",
-                    CategoryId = DesktopOrganizationCategoryIds.Other,
-                    TargetWidgetId = existingWidget.Id,
-                    SuggestedDisplayName = existingWidget.Name,
-                    TargetDirectoryPath = Path.GetFullPath(existingWidget.MappedFolderPath!),
-                    CreatesWidget = false,
-                    AutoBindCategoryRule = false,
-                    Items = bucket.Items
-                });
                 continue;
             }
 
-            string directory = DesktopOrganizationPlanner.ResolveTargetDirectoryPath(
-                Path.Combine(
-                    basePlan.StorageRootPath,
-                    DesktopOrganizationPlanner.SanitizeFolderName(bucket.Name)),
-                reservedDirectories);
+            WidgetConfig? existingWidget = null;
+            if (category.ExistingWidgetId is not null &&
+                !widgetsById.TryGetValue(category.ExistingWidgetId, out existingWidget))
+            {
+                throw new InvalidOperationException(
+                    _localizationService.T("DesktopOrganization.Error.TargetUnavailable"));
+            }
+
             targets.Add(new DesktopOrganizationTargetPlan
             {
-                SourceBucketId = $"ai:{index}",
+                SourceBucketId = $"ai:{targets.Count}",
                 CategoryId = DesktopOrganizationCategoryIds.Other,
-                TargetWidgetId = Guid.NewGuid().ToString("N"),
-                SuggestedDisplayName = bucket.Name,
-                TargetDirectoryPath = directory,
-                CreatesWidget = true,
+                TargetWidgetId = existingWidget?.Id ?? Guid.NewGuid().ToString("N"),
+                SuggestedDisplayName = existingWidget?.Name ?? category.Name,
+                TargetDirectoryPath = existingWidget is not null
+                    ? Path.GetFullPath(existingWidget.MappedFolderPath!)
+                    : DesktopOrganizationPlanner.ResolveTargetDirectoryPath(
+                        Path.Combine(
+                            draft.BasePlan.StorageRootPath,
+                            DesktopOrganizationPlanner.SanitizeFolderName(category.Name)),
+                        reservedDirectories),
+                CreatesWidget = existingWidget is null,
                 // AI categories are one-off; never bind a permanent routing rule.
                 AutoBindCategoryRule = false,
-                Items = bucket.Items
+                Items = items
             });
         }
 

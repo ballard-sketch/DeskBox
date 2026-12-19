@@ -37,7 +37,10 @@ public sealed partial class AiDesktopOrganizeWindow : Window
     private CancellationTokenSource? _cts;
     private AiDesktopOrganizeService? _lastService;
     private string? _lastHistoryId;
+    private readonly ContentControl _stepHost;
+    private readonly FrameworkElement _setupPanel;
     private bool _isBusy;
+    private bool _isClosed;
 
     public AiDesktopOrganizeWindow(App app)
     {
@@ -149,7 +152,8 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         {
             Orientation = Orientation.Horizontal,
             Spacing = 10,
-            MinHeight = 28
+            MinHeight = 28,
+            Margin = new Thickness(28, 8, 28, 12)
         };
         statusRow.Children.Add(_progressRing);
         statusRow.Children.Add(_statusText);
@@ -173,9 +177,24 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         _hideDesktopBox.IsChecked = false;
         panel.Children.Add(_organizeButton);
         panel.Children.Add(secondaryRow);
-        panel.Children.Add(statusRow);
         panel.Children.Add(privacyNote);
-        Content = new ScrollViewer { Content = panel };
+
+        _setupPanel = panel;
+        _stepHost = new ContentControl
+        {
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            IsTabStop = false,
+            Content = panel
+        };
+        var scroller = new ScrollViewer { Content = _stepHost };
+        var root = new Grid();
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetRow(statusRow, 1);
+        root.Children.Add(scroller);
+        root.Children.Add(statusRow);
+        Content = root;
 
         double scale = WidgetPositioningService.GetDpiScale(DisplayArea.Primary.WorkArea);
         _appWindow.Resize(new SizeInt32(
@@ -190,6 +209,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
 
         Closed += (_, _) =>
         {
+            _isClosed = true;
             try
             {
                 SavePreferences();
@@ -216,6 +236,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
     private void SetBusy(bool busy, string? status = null)
     {
         _isBusy = busy;
+        _stepHost.IsEnabled = !busy;
         _organizeButton.IsEnabled = !busy;
         _explodeButton.IsEnabled = !busy;
         _undoButton.IsEnabled = !busy && _lastHistoryId is not null;
@@ -268,33 +289,26 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         try
         {
             AiDesktopOrganizeService service = _app.CreateAiDesktopOrganizeService();
-            AiOrganizeSettingsStore store = AiOrganizeSettingsStore.Current;
-            AiDesktopOrganizeResult result = await service.OrganizeAsync(
-                store.Categories,
-                store.GroupIntoTabs,
-                _hWnd,
+            AiOrganizeDraft? draft = await service.ProposeAsync(
+                AiOrganizeSettingsStore.Current.Categories,
                 _cts.Token);
-
-            if (result.Outcome == AiDesktopOrganizeOutcome.Completed && result.HistoryId is not null)
+            if (_isClosed)
             {
-                _lastService = service;
-                _lastHistoryId = result.HistoryId;
+                return;
             }
 
-            string status = result.Outcome switch
+            if (draft is null)
             {
-                AiDesktopOrganizeOutcome.Completed => result.Message ?? string.Empty,
-                AiDesktopOrganizeOutcome.NothingToOrganize => result.Message ?? _loc.T("AiOrganize.Result.Nothing"),
-                AiDesktopOrganizeOutcome.Canceled => _loc.T("AiOrganize.Result.Canceled"),
-                _ => _loc.Format("AiOrganize.Result.Failed", result.Message ?? string.Empty)
-            };
-            SetBusy(false, status);
-            _app.NotifyAiDesktopOrganizeStateChanged();
+                SetBusy(false, _loc.T("AiOrganize.Result.Nothing"));
+                return;
+            }
+
+            SetBusy(false, DescribeAiProblem(draft));
+            ShowCategoryStep(service, draft);
         }
         catch (Exception ex)
         {
-            App.Log($"[AiDesktopOrganize] Organize click failed: {ex}");
-            SetBusy(false, _loc.Format("AiOrganize.Result.Failed", ex.Message));
+            ReportReviewFailure("Propose", ex);
         }
     }
 

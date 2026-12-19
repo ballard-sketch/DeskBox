@@ -8,12 +8,13 @@ namespace DeskBox.Controls;
 /// <summary>
 /// Tab bar docked to the bottom, left or right edge of a grouped widget
 /// (the title-bar tab strip only supports the top edge). Built in code so it
-/// can be attached on demand. Side bars rotate the tab text 90 degrees.
+/// can be attached on demand. Side bars stack the tab text upright.
 /// </summary>
 public sealed partial class WidgetGroupDockedTabBar : Grid
 {
     public const double Thickness = 30;
     private const double MaxLabelLength = 140;
+    private const int MaxStackedLines = 10;
 
     private readonly ScrollViewer _scroller = new()
     {
@@ -89,50 +90,77 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         }
     }
 
+    /// <summary>Upright text read from top to bottom, one character per line.</summary>
+    private static StackPanel CreateStackedLabel(string name, Func<string, TextBlock> createText)
+    {
+        var stack = new StackPanel { Margin = new Thickness(0, 9, 0, 9), IsHitTestVisible = false };
+        IReadOnlyList<string> lines = WidgetGroupNavigationStyles.SplitVerticalLabel(name);
+        for (int index = 0; index < lines.Count; index++)
+        {
+            bool truncate = index == MaxStackedLines - 1 && lines.Count > MaxStackedLines;
+            TextBlock text = createText(truncate ? "︙" : lines[index]);
+            text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            double width = Math.Ceiling(text.DesiredSize.Width);
+            if (width <= Thickness - 6)
+            {
+                stack.Children.Add(text);
+            }
+            else
+            {
+                // A long Latin word does not fit across the bar, so this one
+                // run lies on its side. Rotation does not change layout size,
+                // and a Canvas keeps the text from being squeezed.
+                var host = new Canvas { Width = Thickness - 6, Height = width };
+                Canvas.SetLeft(text, (host.Width - text.DesiredSize.Width) / 2);
+                Canvas.SetTop(text, (host.Height - text.DesiredSize.Height) / 2);
+                text.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
+                text.RenderTransform = new RotateTransform { Angle = 90 };
+                host.Children.Add(text);
+                stack.Children.Add(host);
+            }
+
+            if (truncate)
+            {
+                break;
+            }
+        }
+
+        return stack;
+    }
+
     private Button CreateTab(WidgetGroupMemberPresentation member, bool vertical)
     {
         Windows.UI.Color primary = _primary ?? Windows.UI.Color.FromArgb(0xFF, 0xFF, 0xFF, 0xFF);
         Windows.UI.Color secondary = _secondary ?? Windows.UI.Color.FromArgb(0xC5, 0xFF, 0xFF, 0xFF);
 
-        var label = new TextBlock
+        Brush foreground = new SolidColorBrush(member.IsActive ? primary : secondary);
+        Windows.UI.Text.FontWeight weight = member.IsActive
+            ? Microsoft.UI.Text.FontWeights.SemiBold
+            : Microsoft.UI.Text.FontWeights.Normal;
+        TextBlock CreateText(string text) => new()
         {
-            Text = member.Name,
+            Text = text,
             FontSize = 12,
-            MaxWidth = MaxLabelLength,
-            TextTrimming = TextTrimming.CharacterEllipsis,
             TextWrapping = TextWrapping.NoWrap,
             IsHitTestVisible = false,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
-            Foreground = new SolidColorBrush(member.IsActive ? primary : secondary),
-            FontWeight = member.IsActive
-                ? Microsoft.UI.Text.FontWeights.SemiBold
-                : Microsoft.UI.Text.FontWeights.Normal
+            Foreground = foreground,
+            FontWeight = weight
         };
 
-        UIElement content = label;
+        UIElement content;
         if (vertical)
         {
-            // Rotated text does not change layout size, so reserve the
-            // swapped extent explicitly: width = bar thickness, height = text length.
-            // A Canvas lays the label out at its full width; a Grid would
-            // squeeze it to the bar thickness and ellipsize it away.
-            label.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-            double length = Math.Ceiling(label.DesiredSize.Width) + 18;
-            label.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
-            label.RenderTransform = new RotateTransform
-            {
-                Angle = _dock == WidgetGroupNavigationStyles.TabsLeft ? -90 : 90
-            };
-            var host = new Canvas { Width = Thickness - 6, Height = length };
-            Canvas.SetLeft(label, (host.Width - label.DesiredSize.Width) / 2);
-            Canvas.SetTop(label, (length - label.DesiredSize.Height) / 2);
-            host.Children.Add(label);
-            content = host;
+            content = CreateStackedLabel(member.Name, CreateText);
         }
         else
         {
+            TextBlock label = CreateText(member.Name);
+            label.MaxWidth = MaxLabelLength;
+            label.TextTrimming = TextTrimming.CharacterEllipsis;
             label.Margin = new Thickness(10, 0, 10, 0);
+            content = label;
         }
 
         var button = new Button
@@ -157,6 +185,7 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
             button.Width = Thickness - 4;
         }
 
+        ToolTipService.SetToolTip(button, member.Name);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, member.Name);
         button.Click += (_, _) =>
         {

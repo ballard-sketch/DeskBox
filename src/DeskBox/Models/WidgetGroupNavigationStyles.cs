@@ -8,9 +8,9 @@ public static class WidgetGroupNavigationStyles
     public const string Stack = "Stack";
     /// <summary>Tab bar docked to the bottom edge of the widget.</summary>
     public const string TabsBottom = "TabsBottom";
-    /// <summary>Vertical tab bar docked to the left edge (rotated text).</summary>
+    /// <summary>Vertical tab bar docked to the left edge (upright stacked text).</summary>
     public const string TabsLeft = "TabsLeft";
-    /// <summary>Vertical tab bar docked to the right edge (rotated text).</summary>
+    /// <summary>Vertical tab bar docked to the right edge (upright stacked text).</summary>
     public const string TabsRight = "TabsRight";
     private const string LegacyAuto = "Auto";
 
@@ -24,6 +24,47 @@ public static class WidgetGroupNavigationStyles
     /// <summary>The title bar of a docked-tab group shows the compact title capsule.</summary>
     public static string ToTitleBarStyle(string? value) =>
         UsesDockedTabBar(value) ? Stack : (value ?? Stack);
+
+    /// <summary>
+    /// Splits a tab name into the lines of an upright vertical label: every
+    /// character gets its own line, but a run of Latin letters and digits
+    /// ("AI", "3D") stays together. Spaces only separate runs.
+    /// </summary>
+    public static IReadOnlyList<string> SplitVerticalLabel(string name)
+    {
+        var lines = new List<string>();
+        var run = new System.Text.StringBuilder();
+        var elements = System.Globalization.StringInfo.GetTextElementEnumerator(name);
+        while (elements.MoveNext())
+        {
+            string element = elements.GetTextElement();
+            if (element.Length == 1 &&
+                (char.IsAsciiLetterOrDigit(element[0]) ||
+                 (run.Length > 0 && element[0] is '.' or '-' or '+' or '#')))
+            {
+                run.Append(element);
+                continue;
+            }
+
+            if (run.Length > 0)
+            {
+                lines.Add(run.ToString());
+                run.Clear();
+            }
+
+            if (!string.IsNullOrWhiteSpace(element))
+            {
+                lines.Add(element);
+            }
+        }
+
+        if (run.Length > 0)
+        {
+            lines.Add(run.ToString());
+        }
+
+        return lines;
+    }
 
     public static bool UsesEqualWidthTabs(string? value) =>
         value == EqualTabs;

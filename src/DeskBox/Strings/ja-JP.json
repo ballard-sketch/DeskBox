@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "アイコンを自動設定",
+  "AiOrganize.Status.Icons": "アイコンを選んでいます…",
+  "AiOrganize.Result.Icons": "{0} 個のウィジェットに設定しました。",
   "AiOrganize.Option.IncludeOrganized": "整理済みの内容も含める（再分類）",
   "AiOrganize.Preview.NowIn": "現在: {0}",
   "Settings.SolidColor.Title": "単色の背景色",

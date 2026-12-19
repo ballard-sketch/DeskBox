@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "اختيار الأيقونات",
+  "AiOrganize.Status.Icons": "جارٍ اختيار الأيقونات…",
+  "AiOrganize.Result.Icons": "تم تعيين أيقونات لعدد {0} من الأدوات.",
   "AiOrganize.Option.IncludeOrganized": "تضمين المحتوى المرتب سابقًا",
   "AiOrganize.Preview.NowIn": "موجود الآن في {0}",
   "Settings.SolidColor.Title": "لون الخلفية الموحدة",

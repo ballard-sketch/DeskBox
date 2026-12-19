@@ -382,6 +382,8 @@ public abstract partial class WidgetWindowBase
     /// icon commit must refresh both the shell hosts and the group
     /// presentation, not just the shell properties.
     /// </summary>
+    internal void RefreshTitleIcon() => ApplyCustomTitleIconAndGroupIdentity();
+
     protected void ApplyCustomTitleIconAndGroupIdentity()
     {
         ApplyCustomTitleIcon();

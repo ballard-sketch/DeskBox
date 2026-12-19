@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "আইকন বাছুন",
+  "AiOrganize.Status.Icons": "আইকন বাছাই হচ্ছে…",
+  "AiOrganize.Result.Icons": "{0}টি উইজেটে আইকন বসানো হয়েছে।",
   "AiOrganize.Option.IncludeOrganized": "আগে গোছানো বিষয়বস্তুও রাখুন",
   "AiOrganize.Preview.NowIn": "এখন {0}-এ",
   "Settings.SolidColor.Title": "সলিড পটভূমির রং",

@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "自動配圖示",
+  "AiOrganize.Status.Icons": "正在為分類挑選圖示…",
+  "AiOrganize.Result.Icons": "已為 {0} 個格子配上圖示。可在格子的「自訂圖示」中修改或還原。",
   "AiOrganize.Option.IncludeOrganized": "包含已整理過的內容（可重新分組）",
   "AiOrganize.Preview.NowIn": "目前在：{0}",
   "Settings.SolidColor.Title": "純色背景顏色",

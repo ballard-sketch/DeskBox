@@ -36,7 +36,7 @@ public sealed record AiOrganizeMove(string FromWidgetId, string CurrentPath);
 /// merges the new widgets into one tabbed widget group so only the active
 /// category's icons are shown at a time.
 /// </summary>
-public sealed class AiDesktopOrganizeService
+public sealed partial class AiDesktopOrganizeService
 {
     /// <summary>How many categories the AI may invent; the user may define more.</summary>
     public const int MaxCategories = 8;
@@ -344,6 +344,16 @@ public sealed class AiDesktopOrganizeService
                             .ToList(),
                         fileTypes ? WidgetGroupNavigationStyles.EqualTabs : null);
                 }
+            }
+
+            try
+            {
+                await AssignIconsAsync(created, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // The files are already where they belong; icons are cosmetic.
+                App.Log($"[AiDesktopOrganize] Assigning icons failed: {ex.Message}");
             }
 
             int moved = (execution?.CompletedItems.Count ?? 0) + moves.Count;

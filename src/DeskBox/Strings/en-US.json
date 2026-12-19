@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "Pick icons",
+  "AiOrganize.Status.Icons": "Picking icons for the categories…",
+  "AiOrganize.Result.Icons": "Icons set on {0} widgets. Change or reset them in each widget’s custom icon menu.",
   "AiOrganize.Option.IncludeOrganized": "Include content organized earlier (to regroup it)",
   "AiOrganize.Preview.NowIn": "now in {0}",
   "Settings.SolidColor.Title": "Solid background color",

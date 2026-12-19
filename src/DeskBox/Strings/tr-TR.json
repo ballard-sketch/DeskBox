@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "Simge seç",
+  "AiOrganize.Status.Icons": "Simgeler seçiliyor…",
+  "AiOrganize.Result.Icons": "{0} pencere öğesine simge atandı.",
   "AiOrganize.Option.IncludeOrganized": "Daha önce düzenlenenleri de dahil et",
   "AiOrganize.Preview.NowIn": "şu an: {0}",
   "Settings.SolidColor.Title": "Düz arka plan rengi",

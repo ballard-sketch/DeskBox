@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "आइकन चुनें",
+  "AiOrganize.Status.Icons": "आइकन चुने जा रहे हैं…",
+  "AiOrganize.Result.Icons": "{0} विजेट पर आइकन लगाए गए।",
   "AiOrganize.Option.IncludeOrganized": "पहले व्यवस्थित सामग्री भी शामिल करें",
   "AiOrganize.Preview.NowIn": "अभी {0} में",
   "Settings.SolidColor.Title": "ठोस पृष्ठभूमि का रंग",

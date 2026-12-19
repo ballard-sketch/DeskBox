@@ -19,7 +19,7 @@ namespace DeskBox.Views;
 /// </summary>
 public sealed partial class AiDesktopOrganizeWindow : Window
 {
-    private const int DesiredWidth = 560;
+    private const int DesiredWidth = 640;
     private const int DesiredHeight = 700;
 
     private readonly App _app;
@@ -137,6 +137,8 @@ public sealed partial class AiDesktopOrganizeWindow : Window
             IsEnabled = false
         };
         _undoButton.Click += UndoButton_Click;
+        var iconsButton = new Button { Content = _loc.T("AiOrganize.Button.Icons") };
+        iconsButton.Click += IconsButton_Click;
         var workbenchButton = new Button { Content = _loc.T("AiOrganize.Button.Workbench") };
         workbenchButton.Click += (_, _) => _app.ShowDesktopOrganizationWindow(_hWnd);
 
@@ -148,6 +150,7 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         secondaryRow.Children.Add(_explodeButton);
         secondaryRow.Children.Add(_undoButton);
         secondaryRow.Children.Add(workbenchButton);
+        secondaryRow.Children.Add(iconsButton);
 
         _progressRing = new ProgressRing
         {
@@ -317,6 +320,28 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         catch (Exception ex)
         {
             ReportReviewFailure("Propose", ex);
+        }
+    }
+
+    private async void IconsButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isBusy)
+        {
+            return;
+        }
+
+        SetBusy(true, _loc.T("AiOrganize.Status.Icons"));
+        try
+        {
+            int changed = await _app.CreateAiDesktopOrganizeService().AssignIconsAsync();
+            if (!_isClosed)
+            {
+                SetBusy(false, _loc.Format("AiOrganize.Result.Icons", changed));
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportReviewFailure("Icons", ex);
         }
     }
 

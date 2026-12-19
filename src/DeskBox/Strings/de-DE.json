@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "Symbole wählen",
+  "AiOrganize.Status.Icons": "Symbole werden ausgewählt…",
+  "AiOrganize.Result.Icons": "Symbole für {0} Widgets gesetzt.",
   "AiOrganize.Option.IncludeOrganized": "Bereits Aufgeräumtes einbeziehen",
   "AiOrganize.Preview.NowIn": "jetzt in {0}",
   "Settings.SolidColor.Title": "Farbe des Volltonhintergrunds",

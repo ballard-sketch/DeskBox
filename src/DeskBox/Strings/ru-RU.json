@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "Подобрать значки",
+  "AiOrganize.Status.Icons": "Подбор значков…",
+  "AiOrganize.Result.Icons": "Значки назначены виджетам: {0}.",
   "AiOrganize.Option.IncludeOrganized": "Включить уже упорядоченное",
   "AiOrganize.Preview.NowIn": "сейчас в: {0}",
   "Settings.SolidColor.Title": "Цвет сплошного фона",

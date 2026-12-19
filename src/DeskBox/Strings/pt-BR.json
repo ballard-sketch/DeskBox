@@ -1,4 +1,7 @@
 {
+  "AiOrganize.Button.Icons": "Escolher ícones",
+  "AiOrganize.Status.Icons": "Escolhendo ícones…",
+  "AiOrganize.Result.Icons": "Ícones definidos em {0} widgets.",
   "AiOrganize.Option.IncludeOrganized": "Incluir o que já foi organizado",
   "AiOrganize.Preview.NowIn": "agora em {0}",
   "Settings.SolidColor.Title": "Cor do fundo sólido",

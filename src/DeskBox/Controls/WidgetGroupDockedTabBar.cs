@@ -43,6 +43,19 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
 
     public string Dock => _dock;
 
+    private double _tabCornerRadius = 4;
+
+    /// <summary>Follows the widget corner setting: square widgets get square tabs.</summary>
+    public void SetOuterCornerRadius(double outerRadius)
+    {
+        double radius = Math.Clamp(outerRadius * 0.5, 0, 8);
+        if (radius != _tabCornerRadius)
+        {
+            _tabCornerRadius = radius;
+            Rebuild();
+        }
+    }
+
     public void SetColors(Windows.UI.Color primary, Windows.UI.Color secondary)
     {
         _primary = primary;
@@ -177,7 +190,7 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
             MinHeight = 0,
             MinWidth = 0,
             BorderThickness = new Thickness(0),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(_tabCornerRadius),
             Background = member.IsActive
                 ? (Brush)new SolidColorBrush(Windows.UI.Color.FromArgb(0x33, primary.R, primary.G, primary.B))
                 : new SolidColorBrush(Microsoft.UI.Colors.Transparent),

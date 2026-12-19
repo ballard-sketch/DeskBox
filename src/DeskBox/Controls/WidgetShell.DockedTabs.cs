@@ -42,6 +42,7 @@ public sealed partial class WidgetShell
             }
         }
 
+        _dockedTabBar.SetOuterCornerRadius(_expandedOuterCornerRadius);
         _dockedTabBar.SetState(style!, _groupPresentation!.Members);
         _dockedTabBar.Visibility = Visibility.Visible;
         double t = WidgetGroupDockedTabBar.Thickness;

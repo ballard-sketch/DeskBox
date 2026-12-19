@@ -2681,6 +2681,7 @@ public sealed partial class WidgetShell : UserControl
         }
 
         _expandedOuterCornerRadius = Math.Max(0, expandedOuterRadius);
+        _dockedTabBar?.SetOuterCornerRadius(_expandedOuterCornerRadius);
         _compactOuterCornerRadius = Math.Max(0, compactOuterRadius);
         _compactInnerCornerRadius = Math.Max(0, compactInnerRadius);
         _compactMediaCornerRadius = Math.Max(0, compactMediaRadius);

@@ -228,10 +228,9 @@ public partial class App
                 ShellContextMenuStateWriter.BuildLocalizedStrings(LocalizationService.T);
             DesktopClassicMenuItem[] items =
             [
-                new(strings.CreateManagedWidget, DesktopClassicMenuRegistrar.NewWidgetUri),
                 new(LocalizationService.T("Tray.AiOrganizeDesktop"), DesktopClassicMenuRegistrar.AiOrganizeUri),
-                new(LocalizationService.T("AiOrganize.Button.Explode") + " / " +
-                    LocalizationService.T("AiOrganize.Button.Gather"), DesktopClassicMenuRegistrar.ExplodeUri),
+                new(LocalizationService.T("AiOrganize.Button.Explode"), DesktopClassicMenuRegistrar.ExplodeUri),
+                new(strings.CreateManagedWidget, DesktopClassicMenuRegistrar.NewWidgetUri),
                 new(strings.ToggleAllWidgets, DesktopClassicMenuRegistrar.ToggleWidgetsUri),
                 new(strings.OpenSettings, DesktopClassicMenuRegistrar.SettingsUri)
             ];

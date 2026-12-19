@@ -1,14 +1,17 @@
 using DeskBox.Models;
+using DeskBox.Platform;
 using DeskBox.Views;
 using Microsoft.UI.Windowing;
 using Windows.Graphics;
+using WinRT.Interop;
 
 namespace DeskBox.Services;
 
 /// <summary>
 /// "Explode" command: dissolves every tabbed widget group and lays all of its
 /// members out side by side on the primary work area so every category is
-/// visible at once; "gather" restores the remembered tab groups.
+/// visible at once; "gather" restores the remembered tab groups. The exploded
+/// view is temporary: it gathers by itself when the pointer moves away.
 /// </summary>
 public sealed partial class WidgetManager
 {
@@ -114,6 +117,7 @@ public sealed partial class WidgetManager
         _explodedPlacements = placements;
         List<string> memberIds = snapshots.SelectMany(snapshot => snapshot.MemberIds).ToList();
         ArrangeExplodedWidgets(memberIds);
+        StartExplodePeekWatch(memberIds);
         App.Log($"[Explode] Exploded groups={snapshots.Count} widgets={memberIds.Count}");
         return memberIds.Count;
     }
@@ -133,6 +137,7 @@ public sealed partial class WidgetManager
         }
 
         _explodedGroups = null;
+        StopExplodePeekWatch();
         Dictionary<string, WidgetPlacementSnapshot>? placements = _explodedPlacements;
         _explodedPlacements = null;
         if (placements is not null)
@@ -198,6 +203,83 @@ public sealed partial class WidgetManager
         }
 
         return rebuilt;
+    }
+
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _explodePeekTimer;
+
+    private void StartExplodePeekWatch(IReadOnlyList<string> widgetIds)
+    {
+        StopExplodePeekWatch();
+        var tracker = new ExplodePeekTracker();
+        Microsoft.UI.Dispatching.DispatcherQueueTimer timer = App.UiDispatcherQueue.CreateTimer();
+        timer.Interval = TimeSpan.FromMilliseconds(100);
+        timer.Tick += async (sender, _) =>
+        {
+            try
+            {
+                if (!ShouldGatherExploded(tracker, widgetIds, sender.Interval))
+                {
+                    return;
+                }
+
+                sender.Stop();
+                await GatherExplodedWidgetGroupsAsync();
+            }
+            catch (Exception ex)
+            {
+                sender.Stop();
+                App.Log($"[Explode] Automatic gather failed: {ex}");
+            }
+        };
+        _explodePeekTimer = timer;
+        timer.Start();
+    }
+
+    private void StopExplodePeekWatch()
+    {
+        _explodePeekTimer?.Stop();
+        _explodePeekTimer = null;
+    }
+
+    private bool ShouldGatherExploded(
+        ExplodePeekTracker tracker,
+        IReadOnlyList<string> widgetIds,
+        TimeSpan elapsed)
+    {
+        const int VirtualKeyLeftButton = 0x01;
+        const int VirtualKeyRightButton = 0x02;
+        const int VirtualKeyEscape = 0x1B;
+
+        if ((Win32Helper.GetAsyncKeyState(VirtualKeyEscape) & 0x8000) != 0)
+        {
+            return true;
+        }
+
+        if (!Win32Helper.GetCursorPos(out Win32Helper.POINT cursor))
+        {
+            return false;
+        }
+
+        // The margin bridges the gaps between neighbours in the layout.
+        const int Margin = ExplodeLayoutGap * 2;
+        bool overWidget = false;
+        foreach (string id in widgetIds)
+        {
+            if (_contentWidgets.TryGetValue(id, out ContentWidgetWindow? window) &&
+                Win32Helper.GetWindowRect(WindowNative.GetWindowHandle(window), out Win32Helper.RECT rect) &&
+                cursor.X >= rect.Left - Margin && cursor.X < rect.Right + Margin &&
+                cursor.Y >= rect.Top - Margin && cursor.Y < rect.Bottom + Margin)
+            {
+                overWidget = true;
+                break;
+            }
+        }
+
+        _ = Win32Helper.GetWindowThreadProcessId(Win32Helper.WindowFromPoint(cursor), out uint processId);
+        bool buttonDown =
+            (Win32Helper.GetAsyncKeyState(VirtualKeyLeftButton) & 0x8000) != 0 ||
+            (Win32Helper.GetAsyncKeyState(VirtualKeyRightButton) & 0x8000) != 0;
+        return tracker.Update(overWidget, processId == (uint)Environment.ProcessId, buttonDown, elapsed);
     }
 
     private void ArrangeExplodedWidgets(IReadOnlyList<string> widgetIds)

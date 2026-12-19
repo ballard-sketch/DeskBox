@@ -211,7 +211,9 @@ public sealed partial class WidgetManager
     {
         StopExplodePeekWatch();
         var tracker = new ExplodePeekTracker();
-        Microsoft.UI.Dispatching.DispatcherQueueTimer timer = App.UiDispatcherQueue.CreateTimer();
+        // Explode runs on the UI thread (see ExplodeWidgetGroupsAsync).
+        Microsoft.UI.Dispatching.DispatcherQueueTimer timer =
+            Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
         timer.Interval = TimeSpan.FromMilliseconds(100);
         timer.Tick += async (sender, _) =>
         {

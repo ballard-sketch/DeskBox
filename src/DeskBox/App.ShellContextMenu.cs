@@ -223,7 +223,11 @@ public partial class App
         try
         {
             bool enabled = SettingsService.Settings.Core.EnableShellContextMenu;
-            string exePath = AppExecutablePath.ResolveMainExecutablePath();
+            if (AppExecutablePath.ResolveMainExecutablePath() is not { } exePath)
+            {
+                return;
+            }
+
             ShellMenuStrings strings =
                 ShellContextMenuStateWriter.BuildLocalizedStrings(LocalizationService.T);
             DesktopClassicMenuItem[] items =

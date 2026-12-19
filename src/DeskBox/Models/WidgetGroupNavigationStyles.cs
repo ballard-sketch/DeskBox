@@ -73,7 +73,7 @@ public static class WidgetGroupNavigationStyles
     /// Fits a name into a tab: a CJK character fills one slot and two Latin
     /// letters share one. A longer name ends in an ellipsis.
     /// </summary>
-    public static string TruncateTabName(string name)
+    public static string TruncateTabName(string name, int slots = TabNameSlots)
     {
         var kept = new System.Text.StringBuilder();
         var elements = System.Globalization.StringInfo.GetTextElementEnumerator(name);
@@ -83,14 +83,14 @@ public static class WidgetGroupNavigationStyles
         {
             string element = elements.GetTextElement();
             halfSlots += element.Length == 1 && char.IsAscii(element[0]) ? 1 : 2;
-            if (halfSlots > TabNameSlots * 2)
+            if (halfSlots > slots * 2)
             {
                 return name[..fittingLength].TrimEnd() + "…";
             }
 
             kept.Append(element);
             // One slot stays free for the ellipsis.
-            if (halfSlots <= (TabNameSlots - 1) * 2)
+            if (halfSlots <= (slots - 1) * 2)
             {
                 fittingLength = kept.Length;
             }

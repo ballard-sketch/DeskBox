@@ -1576,7 +1576,7 @@ public sealed partial class WidgetGroupTitleSwitcher : UserControl
         title.Text = identity?.Name ?? string.Empty;
     }
 
-    private static string T(string key)
+    internal static string T(string key)
     {
         return App.Current?.LocalizationService.T(key) ??
                LocalizationService.DefaultText(key);

@@ -1,6 +1,7 @@
 using DeskBox.Models;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 
 namespace DeskBox.Controls;
@@ -15,7 +16,12 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
     public const double Thickness = 30;
     // Every tab is the same size so each is an equally easy target: its length
     // holds five characters, side by side or stacked.
-    private const double TabLength = 88;
+    // Tabs shrink together down to the minimum so that all of them stay in
+    // view; only beyond that does the bar scroll.
+    private const double MaximumTabLength = 88;
+    private const double MinimumTabLength = 40;
+    private const double TabSpacing = 2;
+    private const double EndPadding = 6;
     private const double TabBreadth = Thickness - 4;
     private const double LineHeight = 16;
 
@@ -32,14 +38,30 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
     private Windows.UI.Color? _primary;
     private Windows.UI.Color? _secondary;
 
+    private double _tabLength = MaximumTabLength;
+    private bool _hoverSwitch;
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _hoverTimer;
+    private (string WidgetId, double Position)? _press;
+
     public WidgetGroupDockedTabBar()
     {
+        SizeChanged += (_, _) =>
+        {
+            if (ComputeTabLength() != _tabLength)
+            {
+                Rebuild();
+            }
+        };
         Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         _scroller.Content = _panel;
         Children.Add(_scroller);
     }
 
     public event EventHandler<WidgetGroupMemberEventArgs>? MemberInvoked;
+
+    public event EventHandler<WidgetGroupMemberEventArgs>? RemoveMemberRequested;
+
+    public event EventHandler<WidgetGroupReorderEventArgs>? ReorderRequested;
 
     public string Dock => _dock;
 
@@ -63,10 +85,15 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         Rebuild();
     }
 
-    public void SetState(string dockStyle, IReadOnlyList<WidgetGroupMemberPresentation> members)
+    public void SetState(
+        string dockStyle,
+        IReadOnlyList<WidgetGroupMemberPresentation> members,
+        bool hoverSwitch)
     {
+        CancelHoverSwitch();
         _dock = dockStyle;
         _members = members;
+        _hoverSwitch = hoverSwitch;
         Rebuild();
     }
 
@@ -75,8 +102,11 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         bool vertical = _dock != WidgetGroupNavigationStyles.TabsBottom;
         _panel.Children.Clear();
         _panel.Orientation = vertical ? Orientation.Vertical : Orientation.Horizontal;
-        _panel.Spacing = 2;
-        _panel.Padding = new Thickness(vertical ? 2 : 6, vertical ? 6 : 2, vertical ? 2 : 6, vertical ? 6 : 2);
+        _panel.Spacing = TabSpacing;
+        _panel.Padding = vertical
+            ? new Thickness(2, EndPadding, 2, EndPadding)
+            : new Thickness(EndPadding, 2, EndPadding, 2);
+        _tabLength = ComputeTabLength();
 
         _scroller.HorizontalScrollMode = vertical ? ScrollMode.Disabled : ScrollMode.Enabled;
         _scroller.VerticalScrollMode = vertical ? ScrollMode.Enabled : ScrollMode.Disabled;
@@ -106,8 +136,24 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         }
     }
 
+    private double ComputeTabLength()
+    {
+        double available = _dock == WidgetGroupNavigationStyles.TabsBottom ? ActualWidth : ActualHeight;
+        if (available <= 0 || _members.Count == 0)
+        {
+            return MaximumTabLength;
+        }
+
+        double each = (available - EndPadding * 2 - TabSpacing * (_members.Count - 1)) / _members.Count;
+        return Math.Clamp(Math.Floor(each), MinimumTabLength, MaximumTabLength);
+    }
+
+    /// <summary>Characters that fit a tab of the current length.</summary>
+    private int NameSlots => Math.Clamp(
+        (int)((_tabLength - 8) / LineHeight), 2, WidgetGroupNavigationStyles.TabNameSlots);
+
     /// <summary>Upright text read from top to bottom, one character per line.</summary>
-    private static StackPanel CreateStackedLabel(string name, Func<string, TextBlock> createText)
+    private StackPanel CreateStackedLabel(string name, Func<string, TextBlock> createText)
     {
         var stack = new StackPanel { IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center };
         double used = 0;
@@ -122,7 +168,7 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
             used += fitsAcross ? LineHeight : width;
             // Mixed single letters and characters can need more lines than
             // their width-based allowance; the tab never grows for them.
-            if (used > TabLength - 4)
+            if (used > _tabLength - 4)
             {
                 break;
             }
@@ -173,12 +219,13 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         if (vertical)
         {
             content = CreateStackedLabel(
-                WidgetGroupNavigationStyles.TruncateTabName(member.Name), CreateText);
+                WidgetGroupNavigationStyles.TruncateTabName(member.Name, NameSlots), CreateText);
         }
         else
         {
-            TextBlock label = CreateText(WidgetGroupNavigationStyles.TruncateTabName(member.Name));
-            label.MaxWidth = TabLength - 8;
+            TextBlock label = CreateText(
+                WidgetGroupNavigationStyles.TruncateTabName(member.Name, NameSlots));
+            label.MaxWidth = _tabLength - 8;
             label.TextTrimming = TextTrimming.CharacterEllipsis;
             content = label;
         }
@@ -196,20 +243,123 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
                 : new SolidColorBrush(Microsoft.UI.Colors.Transparent),
             Tag = member.WidgetId
         };
-        button.Width = vertical ? TabBreadth : TabLength;
-        button.Height = vertical ? TabLength : TabBreadth;
+        button.Width = vertical ? TabBreadth : _tabLength;
+        button.Height = vertical ? _tabLength : TabBreadth;
 
         ToolTipService.SetToolTip(button, member.Name);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, member.Name);
+        AttachDragAndHover(button, member);
+        button.ContextFlyout = CreateMenu(member);
         button.Click += (_, _) =>
         {
             if (!member.IsActive)
             {
-                MemberInvoked?.Invoke(
-                    this,
-                    new WidgetGroupMemberEventArgs(member.WidgetId, WidgetGroupSwitchOrigin.Picker));
+                Invoke(member.WidgetId);
             }
         };
         return button;
+    }
+
+    private void AttachDragAndHover(Button button, WidgetGroupMemberPresentation member)
+    {
+        // Buttons swallow pointer events, so these listen to handled ones too.
+        button.AddHandler(PointerPressedEvent, new PointerEventHandler((_, e) =>
+        {
+            CancelHoverSwitch();
+            _press = e.GetCurrentPoint(button).Properties.IsLeftButtonPressed
+                ? (member.WidgetId, Along(e))
+                : null;
+        }), handledEventsToo: true);
+        button.AddHandler(PointerReleasedEvent, new PointerEventHandler((_, e) =>
+        {
+            if (_press is not { } press || press.WidgetId != member.WidgetId)
+            {
+                return;
+            }
+
+            _press = null;
+            double position = Along(e);
+            if (Math.Abs(position - press.Position) < 8 || _members.Count < 2)
+            {
+                return;
+            }
+
+            int target = Math.Clamp(
+                (int)((position - EndPadding) / (_tabLength + TabSpacing)), 0, _members.Count - 1);
+            RequestReorder(member.WidgetId, _members[target].WidgetId);
+        }), handledEventsToo: true);
+        button.PointerEntered += (_, _) =>
+        {
+            if (!_hoverSwitch || member.IsActive)
+            {
+                return;
+            }
+
+            CancelHoverSwitch();
+            _hoverTimer = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread().CreateTimer();
+            _hoverTimer.Interval = TimeSpan.FromMilliseconds(400);
+            _hoverTimer.IsRepeating = false;
+            _hoverTimer.Tick += (_, _) => Invoke(member.WidgetId);
+            _hoverTimer.Start();
+        };
+        button.PointerExited += (_, _) => CancelHoverSwitch();
+    }
+
+    private double Along(PointerRoutedEventArgs e)
+    {
+        Windows.Foundation.Point point = e.GetCurrentPoint(_panel).Position;
+        return _dock == WidgetGroupNavigationStyles.TabsBottom ? point.X : point.Y;
+    }
+
+    private void CancelHoverSwitch()
+    {
+        _hoverTimer?.Stop();
+        _hoverTimer = null;
+    }
+
+    private void Invoke(string widgetId) => MemberInvoked?.Invoke(
+        this,
+        new WidgetGroupMemberEventArgs(widgetId, WidgetGroupSwitchOrigin.Picker));
+
+    private void RequestReorder(string sourceId, string targetId)
+    {
+        if (sourceId != targetId)
+        {
+            ReorderRequested?.Invoke(this, new WidgetGroupReorderEventArgs(sourceId, targetId));
+        }
+    }
+
+    private MenuFlyout CreateMenu(WidgetGroupMemberPresentation member)
+    {
+        var flyout = new MenuFlyout();
+        flyout.Items.Add(new MenuFlyoutItem { Text = member.Name, IsEnabled = false });
+        int index = _members.ToList().FindIndex(other => other.WidgetId == member.WidgetId);
+
+        void Add(string key, string glyph, Action action)
+        {
+            var item = new MenuFlyoutItem
+            {
+                Text = WidgetGroupTitleSwitcher.T(key),
+                Icon = new FontIcon { Glyph = glyph }
+            };
+            item.Click += (_, _) => action();
+            flyout.Items.Add(item);
+        }
+
+        if (index > 0)
+        {
+            string previous = _members[index - 1].WidgetId;
+            Add("Widget.Stack.MoveUp", "\uE74A", () => RequestReorder(member.WidgetId, previous));
+        }
+
+        if (index >= 0 && index < _members.Count - 1)
+        {
+            string next = _members[index + 1].WidgetId;
+            Add("Widget.Stack.MoveDown", "\uE74B", () => RequestReorder(member.WidgetId, next));
+        }
+
+        Add("Widget.Group.RemoveCurrent", "\uE7E8", () => RemoveMemberRequested?.Invoke(
+            this, new WidgetGroupMemberEventArgs(member.WidgetId)));
+        return flyout;
     }
 }

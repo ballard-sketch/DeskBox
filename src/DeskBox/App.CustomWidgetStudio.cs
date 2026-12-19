@@ -37,7 +37,7 @@ public partial class App
 
         if (intent.Action == DeskBoxProtocolAction.ToggleExplode)
         {
-            await ToggleExplodeWidgetGroupsAsync();
+            await ToggleAllIconsWindowAsync();
             return;
         }
 

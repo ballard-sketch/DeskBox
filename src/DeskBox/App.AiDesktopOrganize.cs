@@ -66,28 +66,43 @@ public partial class App
             LocalizationService);
     }
 
-    /// <summary>Explodes all tab groups across the screen, or gathers them back when already exploded.</summary>
-    internal async Task<bool> ToggleExplodeWidgetGroupsAsync()
+    private AllIconsWindow? _allIconsWindow;
+
+    /// <summary>"Explode": shows the popup with every icon, or closes it.</summary>
+    internal async Task ToggleAllIconsWindowAsync()
     {
-        if (WidgetManager is not { } widgetManager)
+        if (_allIconsWindow is { } open)
         {
-            return false;
+            open.Close();
+            return;
+        }
+
+        if (WidgetManager is null)
+        {
+            return;
         }
 
         try
         {
-            if (widgetManager.AreWidgetGroupsExploded)
+            CancelBackgroundMemoryCleanup();
+            EnsureXamlLoopLifelineIfNoOtherWindows();
+            var window = new AllIconsWindow(this);
+            _allIconsWindow = window;
+            ThemeService.TrackWindow(window);
+            window.Closed += (_, _) =>
             {
-                await widgetManager.GatherExplodedWidgetGroupsAsync();
-                return false;
-            }
+                if (ReferenceEquals(_allIconsWindow, window))
+                {
+                    _allIconsWindow = null;
+                }
 
-            return await widgetManager.ExplodeWidgetGroupsAsync() > 0;
+                ScheduleBackgroundMemoryCleanup("all-icons-closed");
+            };
+            await window.ShowAsync(this);
         }
         catch (Exception ex)
         {
-            Log($"[Explode] Toggle failed: {ex}");
-            return widgetManager.AreWidgetGroupsExploded;
+            Log($"[AllIcons] Could not show the popup: {ex}");
         }
     }
 

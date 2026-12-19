@@ -1755,7 +1755,6 @@ public partial class App : Application
             {
                 LogStartupCheckpoint("restore-start");
                 await widgetManager.RestoreWidgetsAsync();
-                await widgetManager.RecoverExplodedWidgetGroupsAsync();
                 LogStartupCheckpoint("restore-complete");
 #if DESKBOX_PGO_INSTRUMENTATION
                 PgoProfileSeedRunner.ScheduleInteractiveWarmupIfEnabled(this);

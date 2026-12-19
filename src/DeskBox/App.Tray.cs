@@ -248,10 +248,7 @@ public partial class App
             () => RunTrayMenuActionAsync(ExitApplication),
             () => RunTraySettingsActionAsync(OpenGlobalSearchFromTray),
             onOpenAiOrganize: () => RunTraySettingsActionAsync(ShowAiDesktopOrganizeWindow),
-            onToggleExplodeGroups: () => RunTrayMenuActionAsync(ToggleExplodeWidgetGroupsAsync),
-            groupsExploded: WidgetManager?.AreWidgetGroupsExploded == true,
-            canExplodeGroups: WidgetManager is { } manager &&
-                (manager.AreWidgetGroupsExploded || manager.HasWidgetGroups));
+            onShowAllIcons: () => RunTrayMenuActionAsync(ToggleAllIconsWindowAsync));
     }
 
     internal static IReadOnlyList<NativeTrayMenuEntry> BuildTrayMenuEntriesCore(
@@ -269,9 +266,7 @@ public partial class App
         Func<Task> onExit,
         Func<Task>? onOpenGlobalSearch = null,
         Func<Task>? onOpenAiOrganize = null,
-        Func<Task>? onToggleExplodeGroups = null,
-        bool groupsExploded = false,
-        bool canExplodeGroups = false)
+        Func<Task>? onShowAllIcons = null)
     {
         var entries = new List<NativeTrayMenuEntry>(18)
         {
@@ -300,14 +295,14 @@ public partial class App
                 canCreateWidget,
                 onOpenAiOrganize));
         }
-        if (onToggleExplodeGroups is not null)
+        if (onShowAllIcons is not null)
         {
             entries.Add(NativeTrayMenuEntry.Item(
                 TrayCommandToggleExplodeGroups,
-                localization.T(groupsExploded ? "Tray.GatherGroups" : "Tray.ExplodeGroups"),
-                groupsExploded ? "\uE73F" : "\uE740",
-                canExplodeGroups,
-                onToggleExplodeGroups));
+                localization.T("Tray.ExplodeGroups"),
+                "\uE740",
+                true,
+                onShowAllIcons));
         }
         entries.Add(NativeTrayMenuEntry.Separator);
 

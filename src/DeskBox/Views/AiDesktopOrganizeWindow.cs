@@ -208,7 +208,6 @@ public sealed partial class AiDesktopOrganizeWindow : Window
             (int)Math.Round(DesiredWidth * scale),
             (int)Math.Round(DesiredHeight * scale)));
 
-        UpdateExplodeButton();
         if (!DeskBoxAiService.Shared.HasAnyConfiguredProvider())
         {
             _statusText.Text = _loc.T("AiOrganize.Error.NotConfigured");
@@ -233,7 +232,6 @@ public sealed partial class AiDesktopOrganizeWindow : Window
 
     public void ShowWindow()
     {
-        UpdateExplodeButton();
         _appWindow.Show();
         _app.WidgetManager?.BringAuxiliaryWindowToFront(_hWnd, "ai-desktop-organize-shown");
         Activate();
@@ -253,14 +251,6 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         {
             _statusText.Text = status;
         }
-    }
-
-    private void UpdateExplodeButton()
-    {
-        bool exploded = _app.WidgetManager?.AreWidgetGroupsExploded == true;
-        _explodeButton.Content = _loc.T(exploded
-            ? "AiOrganize.Button.Gather"
-            : "AiOrganize.Button.Explode");
     }
 
     private IReadOnlyList<string> ParseCategories() =>
@@ -345,37 +335,6 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         }
     }
 
-    private async void ExplodeButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_isBusy)
-        {
-            return;
-        }
-
-        WidgetManager? widgetManager = _app.WidgetManager;
-        if (widgetManager is null)
-        {
-            return;
-        }
-
-        if (!widgetManager.AreWidgetGroupsExploded && !widgetManager.HasWidgetGroups)
-        {
-            _statusText.Text = _loc.T("AiOrganize.Result.NoGroups");
-            return;
-        }
-
-        SetBusy(true);
-        try
-        {
-            bool exploded = await _app.ToggleExplodeWidgetGroupsAsync();
-            SetBusy(false, _loc.T(exploded ? "AiOrganize.Result.Exploded" : "AiOrganize.Result.Gathered"));
-        }
-        catch (Exception ex)
-        {
-            App.Log($"[AiDesktopOrganize] Explode failed: {ex}");
-            SetBusy(false, _loc.Format("AiOrganize.Result.Failed", ex.Message));
-        }
-
-        UpdateExplodeButton();
-    }
+    private async void ExplodeButton_Click(object sender, RoutedEventArgs e) =>
+        await _app.ToggleAllIconsWindowAsync();
 }

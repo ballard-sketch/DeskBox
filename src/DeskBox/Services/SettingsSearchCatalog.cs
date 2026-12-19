@@ -20,6 +20,7 @@ internal static class SettingsSearchCatalog
         new("Appearance", "Display.Material.BatterySaver.Title", "Display.Material.BatterySaver.Body"),
         new("Appearance", "Settings.Material.Title", null),
         new("Appearance", "Settings.WallpaperThrough.Title", "Settings.WallpaperThrough.Description"),
+        new("Appearance", "Settings.SolidColor.Title", "Settings.SolidColor.Description"),
         new("Appearance", "Settings.Opacity.Title", "Settings.Opacity.Description"),
         new("Appearance", "Settings.MaterialIntensity.Title", null),
         new("Appearance", "Settings.SystemTransparency.Title", "Settings.SystemTransparency.Description"),

@@ -773,6 +773,16 @@ public sealed class AppearanceSettingsCoordinator : IAppearanceSettings
         shell.WidgetForegroundColor = colorHex;
     }
 
+    public string ReadWidgetSolidColor() => _settings.Settings.WidgetShell.WidgetSolidColor;
+
+    public void SetWidgetSolidColor(string colorHex)
+    {
+        ThrowIfStopped();
+        WidgetShellSettingsSlice shell = _settings.Settings.WidgetShell;
+        if (shell.WidgetSolidColor == colorHex) return;
+        shell.WidgetSolidColor = colorHex;
+    }
+
     private static double Normalize(double value, double step, double min, double max) =>
         Math.Clamp(
             Math.Round(value / step, MidpointRounding.AwayFromZero) * step,

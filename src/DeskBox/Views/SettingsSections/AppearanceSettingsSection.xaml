@@ -84,6 +84,46 @@
 
                     <toolkit:SettingsCard
                         HorizontalContentAlignment="Right"
+                        Visibility="{Binding ShowSolidColor, Converter={StaticResource SettingsBoolToVisibilityConverter}}"
+                        svc:Localized.DescriptionKey="Settings.SolidColor.Description"
+                        svc:Localized.HeaderKey="Settings.SolidColor.Title">
+                        <controls:WrapFlowPanel>
+                            <Button Click="SolidColorPresetButton_Click" Tag="" svc:Localized.Key="Settings.SolidColor.Default" />
+                            <Button Click="SolidColorPresetButton_Click" Style="{StaticResource AccentSwatchButtonStyle}" Tag="#202020" AutomationProperties.Name="#202020" ToolTipService.ToolTip="#202020">
+                                <Border Width="16" Height="16" Background="#202020" CornerRadius="8" />
+                            </Button>
+                            <Button Click="SolidColorPresetButton_Click" Style="{StaticResource AccentSwatchButtonStyle}" Tag="#1F3044" AutomationProperties.Name="#1F3044" ToolTipService.ToolTip="#1F3044">
+                                <Border Width="16" Height="16" Background="#1F3044" CornerRadius="8" />
+                            </Button>
+                            <Button Click="SolidColorPresetButton_Click" Style="{StaticResource AccentSwatchButtonStyle}" Tag="#1E3A34" AutomationProperties.Name="#1E3A34" ToolTipService.ToolTip="#1E3A34">
+                                <Border Width="16" Height="16" Background="#1E3A34" CornerRadius="8" />
+                            </Button>
+                            <Button Click="SolidColorPresetButton_Click" Style="{StaticResource AccentSwatchButtonStyle}" Tag="#3A2A45" AutomationProperties.Name="#3A2A45" ToolTipService.ToolTip="#3A2A45">
+                                <Border Width="16" Height="16" Background="#3A2A45" CornerRadius="8" />
+                            </Button>
+                            <Button Click="SolidColorPresetButton_Click" Style="{StaticResource AccentSwatchButtonStyle}" Tag="#4A2C2A" AutomationProperties.Name="#4A2C2A" ToolTipService.ToolTip="#4A2C2A">
+                                <Border Width="16" Height="16" Background="#4A2C2A" CornerRadius="8" />
+                            </Button>
+                            <Button Click="SolidColorPresetButton_Click" Style="{StaticResource AccentSwatchButtonStyle}" Tag="#5C6670" AutomationProperties.Name="#5C6670" ToolTipService.ToolTip="#5C6670">
+                                <Border Width="16" Height="16" Background="#5C6670" CornerRadius="8" />
+                            </Button>
+                            <Button Click="SolidColorPresetButton_Click" Style="{StaticResource AccentSwatchButtonStyle}" Tag="#F3F3F3" AutomationProperties.Name="#F3F3F3" ToolTipService.ToolTip="#F3F3F3">
+                                <Border Width="16" Height="16" Background="#F3F3F3" CornerRadius="8" />
+                            </Button>
+                            <Button Click="SolidColorPresetButton_Click" Style="{StaticResource AccentSwatchButtonStyle}" Tag="#EDE3D0" AutomationProperties.Name="#EDE3D0" ToolTipService.ToolTip="#EDE3D0">
+                                <Border Width="16" Height="16" Background="#EDE3D0" CornerRadius="8" />
+                            </Button>
+                            <toolkit:ColorPickerButton
+                                Width="72"
+                                Height="32"
+                                MinWidth="72"
+                                VerticalAlignment="Center"
+                                SelectedColor="{Binding SolidColorPickerHex, Mode=TwoWay, Converter={StaticResource SettingsColorStringConverter}}" />
+                        </controls:WrapFlowPanel>
+                    </toolkit:SettingsCard>
+
+                    <toolkit:SettingsCard
+                        HorizontalContentAlignment="Right"
                         Visibility="{Binding ShowOpacitySlider, Converter={StaticResource SettingsBoolToVisibilityConverter}}"
                         svc:Localized.DescriptionKey="Settings.Opacity.Description"
                         svc:Localized.HeaderKey="Settings.Opacity.Title"

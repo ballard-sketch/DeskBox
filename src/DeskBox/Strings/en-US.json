@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "Solid background color",
+  "Settings.SolidColor.Description": "Pick a preset or your own; Default follows the theme. For light colors, set a dark text color.",
+  "Settings.SolidColor.Default": "Default",
   "AiOrganize.Overview.Search": "Search icons…",
   "AiOrganize.Option.SortByType": "Group files and folders separately by type (folders / pictures / archives / documents / other)",
   "AiOrganize.Category.ByType": "By type",

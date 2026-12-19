@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "단색 배경색",
+  "Settings.SolidColor.Description": "프리셋이나 원하는 색을 고르세요. 기본값은 테마를 따릅니다.",
+  "Settings.SolidColor.Default": "기본값",
   "AiOrganize.Overview.Search": "아이콘 검색…",
   "AiOrganize.Option.SortByType": "파일과 폴더는 유형별로 별도 그룹으로 묶기",
   "AiOrganize.Category.ByType": "유형별",

@@ -884,7 +884,8 @@ public sealed partial class ContentWidgetWindow : WidgetWindowBase, IDesktopWidg
         return WidgetMaterialVisualCalculator.BuildContentSolidSurfaceColor(
             isDark,
             accentColor,
-            surfaceOpacity);
+            surfaceOpacity,
+            SettingsService.Settings.WidgetShell.WidgetSolidColor);
     }
 
     // ── Virtual hooks ──────────────────────────────────────────
@@ -909,7 +910,8 @@ public sealed partial class ContentWidgetWindow : WidgetWindowBase, IDesktopWidg
             var surfaceColor = WidgetMaterialVisualCalculator.BuildContentSolidSurfaceColor(
                 isDark,
                 accentColor,
-                surfaceOpacity);
+                surfaceOpacity,
+                SettingsService.Settings.WidgetShell.WidgetSolidColor);
             if (surfaceColor.A == 0)
             {
                 // Preserve XAML/Win32 pointer hit-testing inside 0%-opacity cards

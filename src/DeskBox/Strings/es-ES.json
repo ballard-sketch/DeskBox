@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "Color de fondo sólido",
+  "Settings.SolidColor.Description": "Elige un color predefinido o propio; Predeterminado sigue el tema.",
+  "Settings.SolidColor.Default": "Predeterminado",
   "AiOrganize.Overview.Search": "Buscar iconos…",
   "AiOrganize.Option.SortByType": "Agrupar aparte archivos y carpetas por tipo",
   "AiOrganize.Category.ByType": "Por tipo",

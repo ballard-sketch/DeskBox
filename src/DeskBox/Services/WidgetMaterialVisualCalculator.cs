@@ -204,8 +204,15 @@ internal static class WidgetMaterialVisualCalculator
     public static Windows.UI.Color BuildContentSolidSurfaceColor(
         bool isDark,
         Windows.UI.Color accentColor,
-        double surfaceOpacity)
+        double surfaceOpacity,
+        string? customColorHex = null)
     {
+        if (!string.IsNullOrWhiteSpace(customColorHex) &&
+            DeskBox.Helpers.AccentColorHelper.TryParseHex(customColorHex, out Windows.UI.Color custom))
+        {
+            return ApplySurfaceOpacity(custom, Math.Clamp(surfaceOpacity, 0.0, 1.0));
+        }
+
         return ApplySurfaceOpacity(
             BuildAccentSurfaceColor(
                 isDark,

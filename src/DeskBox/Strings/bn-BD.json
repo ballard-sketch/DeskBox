@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "সলিড পটভূমির রং",
+  "Settings.SolidColor.Description": "প্রস্তুত বা নিজস্ব রং বেছে নিন; ডিফল্ট থিম অনুসরণ করে।",
+  "Settings.SolidColor.Default": "ডিফল্ট",
   "AiOrganize.Overview.Search": "আইকন খুঁজুন…",
   "AiOrganize.Option.SortByType": "ফাইল ও ফোল্ডার ধরন অনুযায়ী আলাদা গ্রুপে",
   "AiOrganize.Category.ByType": "ধরন অনুযায়ী",

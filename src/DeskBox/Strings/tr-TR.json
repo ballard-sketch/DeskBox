@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "Düz arka plan rengi",
+  "Settings.SolidColor.Description": "Hazır veya özel renk seçin; Varsayılan temayı izler.",
+  "Settings.SolidColor.Default": "Varsayılan",
   "AiOrganize.Overview.Search": "Simge ara…",
   "AiOrganize.Option.SortByType": "Dosya ve klasörleri türe göre ayrı grupla",
   "AiOrganize.Category.ByType": "Türe göre",

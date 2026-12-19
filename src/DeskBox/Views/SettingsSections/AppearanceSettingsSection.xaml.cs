@@ -103,6 +103,14 @@ public sealed partial class AppearanceSettingsSection : UserControl
         editor.NotifyAccentPresetPicked(AccentColorHelper.ToHex(color));
     }
 
+    private void SolidColorPresetButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is AppearanceSettingsViewModel editor && sender is Button { Tag: string hex })
+        {
+            editor.SolidColorHex = hex;
+        }
+    }
+
     private void WallpaperThroughPresetButton_Click(object sender, RoutedEventArgs e)
     {
         if (DataContext is AppearanceSettingsViewModel editor)

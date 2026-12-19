@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "纯色背景颜色",
+  "Settings.SolidColor.Description": "选一个预设色或自定义；“默认”跟随主题。浅色背景可在“文字颜色”里调成深色文字。",
+  "Settings.SolidColor.Default": "默认",
   "AiOrganize.Overview.Search": "搜索图标…",
   "AiOrganize.Option.SortByType": "文件和文件夹按类型单独成组（目录 / 图片 / 压缩包 / 文档 / 其他）",
   "AiOrganize.Category.ByType": "按类型",

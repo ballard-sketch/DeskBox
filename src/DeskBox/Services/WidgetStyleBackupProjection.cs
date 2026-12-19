@@ -42,7 +42,7 @@ internal static class WidgetStyleBackupProjection
     internal static readonly HashSet<string> ShellKeys = new(StringComparer.Ordinal)
     {
         "widgetOpacity", "widgetMaterialType", "widgetMaterialIntensity",
-        "widgetForegroundMode", "widgetForegroundColor",
+        "widgetForegroundMode", "widgetForegroundColor", "widgetSolidColor",
         "widgetBorderColorMode", "widgetBorderStyle",
         "widgetCornerPreference",
         "widgetAnimationEffect", "widgetAnimationSpeed",

@@ -178,6 +178,8 @@ public sealed partial class AppearanceSettingsViewModel : ObservableObject
     private string _borderStyle = WidgetBorderKinds.StyleThin;
     private string _foregroundMode = WidgetForegroundKinds.FollowTheme;
     private string _foregroundColorHex = WidgetForegroundKinds.DefaultCustomColorHex;
+    private const string SolidPickerDefaultHex = "#21242A";
+    private string _solidColorHex = string.Empty;
     private string _widgetBackgroundMode = WidgetBackgroundModeKinds.Material;
     private string _widgetBackgroundUnifiedFit = WidgetBackgroundKinds.FitFill;
     private double _widgetBackgroundDimPercent = WidgetBackgroundKinds.DefaultDimPercent;
@@ -427,6 +429,7 @@ public sealed partial class AppearanceSettingsViewModel : ObservableObject
             OnPropertyChanged(nameof(SelectedMaterial));
             OnPropertyChanged(nameof(MaterialTypeText));
             OnPropertyChanged(nameof(MaterialSummaryText));
+            OnPropertyChanged(nameof(ShowSolidColor));
             OnPropertyChanged(nameof(ShowOpacitySlider));
             OnPropertyChanged(nameof(ShowMaterialIntensitySlider));
             OnPropertyChanged(nameof(ShowMicaSource));
@@ -1056,6 +1059,47 @@ public sealed partial class AppearanceSettingsViewModel : ObservableObject
             AppearanceValueCommitted?.Invoke();
         }
     }
+
+    /// <summary>Solid material fill as <c>#RRGGBB</c>; empty follows the theme.</summary>
+    public string SolidColorHex
+    {
+        get => _solidColorHex;
+        set
+        {
+            if (!SetProperty(ref _solidColorHex, value))
+            {
+                return;
+            }
+
+            OnPropertyChanged(nameof(SolidColorPickerHex));
+            if (_isSyncingPresentation)
+            {
+                return;
+            }
+
+            _settings.SetWidgetSolidColor(value);
+            AppearanceValueCommitted?.Invoke();
+        }
+    }
+
+    /// <summary>The picker needs a color even while the theme default is in use.</summary>
+    public string SolidColorPickerHex
+    {
+        get => _solidColorHex.Length == 0 ? SolidPickerDefaultHex : _solidColorHex;
+        set
+        {
+            // The control echoes the placeholder back when it loads.
+            if (_solidColorHex.Length == 0 &&
+                string.Equals(value, SolidPickerDefaultHex, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            SolidColorHex = value;
+        }
+    }
+
+    public bool ShowSolidColor => MaterialType == WidgetMaterialKinds.Solid;
 
     public string BorderColorMode
     {
@@ -2130,6 +2174,7 @@ public sealed partial class AppearanceSettingsViewModel : ObservableObject
             BorderStyle = material.BorderStyle;
             ForegroundMode = foreground.ForegroundMode;
             ForegroundColorHex = NormalizeHexColor(foreground.ForegroundColor);
+            SolidColorHex = _settings.ReadWidgetSolidColor();
             AppearanceWidgetBackgroundSettings widgetBackground =
                 _settings.ReadWidgetBackground();
             _unifiedImageFileName = widgetBackground.UnifiedImageFileName;

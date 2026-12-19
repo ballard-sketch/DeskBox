@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "純色背景顏色",
+  "Settings.SolidColor.Description": "選擇預設色或自訂；「預設」跟隨主題。淺色背景可在「文字顏色」改用深色文字。",
+  "Settings.SolidColor.Default": "預設",
   "AiOrganize.Overview.Search": "搜尋圖示…",
   "AiOrganize.Option.SortByType": "檔案和資料夾依類型單獨成組（目錄 / 圖片 / 壓縮檔 / 文件 / 其他）",
   "AiOrganize.Category.ByType": "依類型",

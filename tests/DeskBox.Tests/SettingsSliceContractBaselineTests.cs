@@ -443,6 +443,7 @@ public sealed class SettingsSliceContractBaselineTests
         "widgetMaterialIntensity",
         "widgetForegroundMode",
         "widgetForegroundColor",
+        "widgetSolidColor",
         "widgetBorderColorMode",
         "widgetBorderStyle",
         "widgetTextShadowEnabled",

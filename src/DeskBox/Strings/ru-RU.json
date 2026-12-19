@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "Цвет сплошного фона",
+  "Settings.SolidColor.Description": "Выберите готовый или свой цвет; «По умолчанию» следует теме.",
+  "Settings.SolidColor.Default": "По умолчанию",
   "AiOrganize.Overview.Search": "Поиск значков…",
   "AiOrganize.Option.SortByType": "Файлы и папки — отдельной группой по типам",
   "AiOrganize.Category.ByType": "По типу",

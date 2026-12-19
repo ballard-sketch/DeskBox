@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "Couleur du fond uni",
+  "Settings.SolidColor.Description": "Choisissez un préréglage ou une couleur ; Par défaut suit le thème.",
+  "Settings.SolidColor.Default": "Par défaut",
   "AiOrganize.Overview.Search": "Rechercher une icône…",
   "AiOrganize.Option.SortByType": "Grouper à part les fichiers et dossiers par type",
   "AiOrganize.Category.ByType": "Par type",

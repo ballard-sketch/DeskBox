@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "Farbe des Volltonhintergrunds",
+  "Settings.SolidColor.Description": "Vorgabe oder eigene Farbe wählen; Standard folgt dem Design.",
+  "Settings.SolidColor.Default": "Standard",
   "AiOrganize.Overview.Search": "Symbole suchen…",
   "AiOrganize.Option.SortByType": "Dateien und Ordner nach Typ in eigener Gruppe",
   "AiOrganize.Category.ByType": "Nach Typ",

@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "単色の背景色",
+  "Settings.SolidColor.Description": "プリセットか任意の色を選びます。「既定」はテーマに従います。",
+  "Settings.SolidColor.Default": "既定",
   "AiOrganize.Overview.Search": "アイコンを検索…",
   "AiOrganize.Option.SortByType": "ファイルとフォルダーは種類別に別グループにする",
   "AiOrganize.Category.ByType": "種類別",

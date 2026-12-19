@@ -1,4 +1,7 @@
 {
+  "Settings.SolidColor.Title": "ठोस पृष्ठभूमि का रंग",
+  "Settings.SolidColor.Description": "तैयार या अपना रंग चुनें; डिफ़ॉल्ट थीम के अनुसार रहता है।",
+  "Settings.SolidColor.Default": "डिफ़ॉल्ट",
   "AiOrganize.Overview.Search": "आइकन खोजें…",
   "AiOrganize.Option.SortByType": "फ़ाइलें और फ़ोल्डर प्रकार के अनुसार अलग समूह में",
   "AiOrganize.Category.ByType": "प्रकार के अनुसार",

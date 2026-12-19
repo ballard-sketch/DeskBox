@@ -413,6 +413,9 @@ public sealed class AppSettings
     /// <inheritdoc cref="WidgetShellSettingsSlice.WidgetForegroundColor"/>
     public string WidgetForegroundColor { get => WidgetShell.WidgetForegroundColor; set => WidgetShell.WidgetForegroundColor = value; }
 
+    /// <inheritdoc cref="WidgetShellSettingsSlice.WidgetSolidColor"/>
+    public string WidgetSolidColor { get => WidgetShell.WidgetSolidColor; set => WidgetShell.WidgetSolidColor = value; }
+
     /// <inheritdoc cref="WidgetShellSettingsSlice.WidgetBorderColorMode"/>
     public string WidgetBorderColorMode { get => WidgetShell.WidgetBorderColorMode; set => WidgetShell.WidgetBorderColorMode = value; }
 

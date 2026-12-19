@@ -588,6 +588,7 @@ public const int DefaultSearchMaxResults = 100;
         // facade-access ratchet stays untouched.
         WidgetShellSettingsSlice backgroundShell = settings.WidgetShell;
         backgroundShell.WidgetMicaSource = null;
+        backgroundShell.WidgetSolidColor = string.Empty;
         backgroundShell.WidgetBackgroundMode = null;
         backgroundShell.WidgetBackgroundUnifiedImage = null;
         backgroundShell.WidgetBackgroundPanoramaImage = null;

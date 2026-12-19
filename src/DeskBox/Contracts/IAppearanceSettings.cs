@@ -519,6 +519,10 @@ public interface IAppearanceSettings
     void SetWidgetForegroundMode(string? mode);
     void SetWidgetForegroundColor(string colorHex);
 
+    string ReadWidgetSolidColor();
+
+    void SetWidgetSolidColor(string colorHex);
+
     AppearanceWidgetBackgroundSettings ReadWidgetBackground();
     void SetWidgetBackgroundMode(string? mode);
     void SetWidgetBackgroundUnifiedImage(string? fileName);

@@ -39,6 +39,9 @@ public sealed class WidgetShellSettingsSlice
     /// <summary>Custom widget foreground color in <c>#RRGGBB</c> form.</summary>
     public string WidgetForegroundColor { get; set; } = "#F5F5F5";
 
+    /// <summary>Fill of the solid material as #RRGGBB; empty follows the theme.</summary>
+    public string WidgetSolidColor { get; set; } = string.Empty;
+
     /// <summary>
     /// Border color mode for widget windows.
     /// Valid values: <c>"Neutral"</c>, <c>"Accent"</c>, <c>"None"</c>.

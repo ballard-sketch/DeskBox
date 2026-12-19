@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "Permitir el cambio con la rueda en la barra de título",
   "Widget.Group.HoverSwitch": "Cambiar de pestaña al pasar el puntero",
   "Widget.Group.RequiresVisibleTitle": "La agrupación requiere una barra de título estándar o compacta",
-  "Widget.Group.MaxMembersReached": "El grupo está lleno (máx. 8 widgets)",
+  "Widget.Group.MaxMembersReached": "El grupo está lleno (máx. 64 widgets)",
   "Widget.Group.ChromeLocked": "Los grupos de widgets requieren una barra de título visible",
   "Widget.Group.Navigation.Auto": "Automático",
   "Widget.Group.Navigation.Combined": "Título combinado",

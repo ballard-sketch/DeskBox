@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "Permitir alternância com a roda na barra de título",
   "Widget.Group.HoverSwitch": "Alternar abas ao passar o ponteiro",
   "Widget.Group.RequiresVisibleTitle": "O agrupamento exige uma barra de título padrão ou compacta",
-  "Widget.Group.MaxMembersReached": "O grupo atingiu o limite (máx. 8 widgets)",
+  "Widget.Group.MaxMembersReached": "O grupo atingiu o limite (máx. 64 widgets)",
   "Widget.Group.ChromeLocked": "Grupos de widgets exigem uma barra de título visível",
   "Widget.Group.Navigation.Auto": "Automático",
   "Widget.Group.Navigation.Combined": "Título combinado",

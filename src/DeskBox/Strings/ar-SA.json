@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "السماح بتبديل عجلة شريط العنوان",
   "Widget.Group.HoverSwitch": "تبديل علامات التبويب عند تحريك المؤشر",
   "Widget.Group.RequiresVisibleTitle": "يتطلب التجميع شريط عنوان قياسي أو مضغوط",
-  "Widget.Group.MaxMembersReached": "المجموعة ممتلئة (الحد الأقصى 8 عناصر)",
+  "Widget.Group.MaxMembersReached": "المجموعة ممتلئة (الحد الأقصى 64 عناصر)",
   "Widget.Group.ChromeLocked": "تتطلب مجموعات عناصر واجهة المستخدم شريط عنوان مرئيًا",
   "Widget.Group.Navigation.Auto": "تلقائي",
   "Widget.Group.Navigation.Combined": "عنوان مدمج",

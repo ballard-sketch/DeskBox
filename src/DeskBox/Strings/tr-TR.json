@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "Başlık çubuğunda tekerlekle geçişe izin ver",
   "Widget.Group.HoverSwitch": "İşaretçi üzerine gelince sekme değiştir",
   "Widget.Group.RequiresVisibleTitle": "Gruplama standart veya kompakt bir başlık çubuğu gerektirir",
-  "Widget.Group.MaxMembersReached": "Grup dolu (en fazla 8 araç)",
+  "Widget.Group.MaxMembersReached": "Grup dolu (en fazla 64 araç)",
   "Widget.Group.ChromeLocked": "Panel grupları görünür bir başlık çubuğu gerektirir",
   "Widget.Group.Navigation.Auto": "Otomatik",
   "Widget.Group.Navigation.Combined": "Birleştirilmiş başlık",

@@ -115,6 +115,8 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
         {
             // Rotated text does not change layout size, so reserve the
             // swapped extent explicitly: width = bar thickness, height = text length.
+            // A Canvas lays the label out at its full width; a Grid would
+            // squeeze it to the bar thickness and ellipsize it away.
             label.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             double length = Math.Ceiling(label.DesiredSize.Width) + 18;
             label.RenderTransformOrigin = new Windows.Foundation.Point(0.5, 0.5);
@@ -122,7 +124,9 @@ public sealed partial class WidgetGroupDockedTabBar : Grid
             {
                 Angle = _dock == WidgetGroupNavigationStyles.TabsLeft ? -90 : 90
             };
-            var host = new Grid { Width = Thickness - 6, Height = length };
+            var host = new Canvas { Width = Thickness - 6, Height = length };
+            Canvas.SetLeft(label, (host.Width - label.DesiredSize.Width) / 2);
+            Canvas.SetTop(label, (length - label.DesiredSize.Height) / 2);
             host.Children.Add(label);
             content = host;
         }

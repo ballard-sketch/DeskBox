@@ -227,9 +227,9 @@ public sealed class GroupTabInstantSwitchAndNoThumbnailLedgerTests
         Assert.Equal(2, PerformanceSettingsPolicy.ResolveInactiveGroupContentCacheCapacity(PerformanceSettingsPolicy.CacheBudgetBalanced));
         Assert.Equal(3, PerformanceSettingsPolicy.ResolveInactiveGroupContentCacheCapacity(PerformanceSettingsPolicy.CacheBudgetLarge));
 
-        // Tier-1 adapter residency keeps all inactive members of up to an 8-tab group warm (7 inactive + 1 active).
+        // Tier-1 adapter residency keeps all inactive members of 8 tabs warm (7 inactive + 1 active).
         Assert.Equal(
-            WidgetGroupSettings.MaximumMemberCount - 1,
+            7,
             PerformanceSettingsPolicy.ResolveInactiveGroupAdapterResidencyCapacity());
 
         // Tier-2 materialized XAML view slots keep 3-tab groups 100% hot even under Small on hardware desktops,

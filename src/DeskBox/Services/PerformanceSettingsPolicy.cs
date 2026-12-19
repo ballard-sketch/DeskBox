@@ -136,11 +136,11 @@ public static class PerformanceSettingsPolicy
     /// Tier-1 residency capacity for inactive group member adapters
     /// (Adapter + ViewModel + directory watcher, without requiring a live XAML
     /// visual tree). Retaining all members of a group (up to 7 inactive + 1
-    /// active = 8 max) eliminates <c>source=fresh</c> disk re-enumeration when
+    /// active) eliminates <c>source=fresh</c> disk re-enumeration when
     /// cycling 3–8 tabs even under the Small cache budget.
     /// </summary>
     internal static int ResolveInactiveGroupAdapterResidencyCapacity() =>
-        Math.Max(1, WidgetGroupSettings.MaximumMemberCount - 1);
+        7;
 
     /// <summary>
     /// Tier-2 residency capacity for materialized XAML leaf views among

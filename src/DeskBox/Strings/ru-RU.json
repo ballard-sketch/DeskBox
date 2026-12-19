@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "Разрешить переключение колесика в строке заголовка",
   "Widget.Group.HoverSwitch": "Переключение вкладок при наведении указателя",
   "Widget.Group.RequiresVisibleTitle": "Для группировки требуется стандартная или компактная строка заголовка.",
-  "Widget.Group.MaxMembersReached": "Группа заполнена (максимум 8 виджетов)",
+  "Widget.Group.MaxMembersReached": "Группа заполнена (максимум 64 виджетов)",
   "Widget.Group.ChromeLocked": "Для групп виджетов требуется видимая строка заголовка.",
   "Widget.Group.Navigation.Auto": "Авто",
   "Widget.Group.Navigation.Combined": "Комбинированное название",

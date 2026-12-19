@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "Autoriser le changement avec la molette de la barre de titre",
   "Widget.Group.HoverSwitch": "Changer d'onglet au survol du pointeur",
   "Widget.Group.RequiresVisibleTitle": "Le regroupement nécessite une barre de titre standard ou compacte",
-  "Widget.Group.MaxMembersReached": "Le groupe est plein (8 widgets max.)",
+  "Widget.Group.MaxMembersReached": "Le groupe est plein (64 widgets max.)",
   "Widget.Group.ChromeLocked": "Les groupes de widgets nécessitent une barre de titre visible",
   "Widget.Group.Navigation.Auto": "Automatique",
   "Widget.Group.Navigation.Combined": "Titre combiné",

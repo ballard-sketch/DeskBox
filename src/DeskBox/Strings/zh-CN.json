@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "允许标题栏滚轮切换",
   "Widget.Group.HoverSwitch": "鼠标悬停切换标签",
   "Widget.Group.RequiresVisibleTitle": "叠放需要标准或紧凑标题栏",
-  "Widget.Group.MaxMembersReached": "格子组已达上限（最多 8 个）",
+  "Widget.Group.MaxMembersReached": "格子组已达上限（最多 64 个）",
   "Widget.Group.ChromeLocked": "格子组需要持续可见的标题栏",
   "Widget.Group.Navigation.Auto": "自动",
   "Widget.Group.Navigation.Combined": "组合标题",

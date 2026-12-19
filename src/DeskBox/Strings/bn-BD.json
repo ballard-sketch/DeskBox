@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "শিরোনাম বার চাকা স্যুইচিং অনুমতি দিন",
   "Widget.Group.HoverSwitch": "পয়েন্টার হোভারে ট্যাব পরিবর্তন করুন",
   "Widget.Group.RequiresVisibleTitle": "গ্রুপিং এর জন্য একটি স্ট্যান্ডার্ড বা কমপ্যাক্ট টাইটেল বার প্রয়োজন",
-  "Widget.Group.MaxMembersReached": "গ্রুপটি পূর্ণ হয়েছে (সর্বোচ্চ ৮টি উইজেট)",
+  "Widget.Group.MaxMembersReached": "গ্রুপটি পূর্ণ হয়েছে (সর্বোচ্চ ৬৪টি উইজেট)",
   "Widget.Group.ChromeLocked": "উইজেট গোষ্ঠীগুলির একটি দৃশ্যমান শিরোনাম দণ্ড প্রয়োজন।",
   "Widget.Group.Navigation.Auto": "অটো",
   "Widget.Group.Navigation.Combined": "সম্মিলিত শিরোনাম",

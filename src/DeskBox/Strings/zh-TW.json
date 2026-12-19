@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "允許標題列滑鼠滾輪切換",
   "Widget.Group.HoverSwitch": "滑鼠暫留切換標籤",
   "Widget.Group.RequiresVisibleTitle": "疊放需要標準或緊湊標題列",
-  "Widget.Group.MaxMembersReached": "格子組已達上限（最多 8 個）",
+  "Widget.Group.MaxMembersReached": "格子組已達上限（最多 64 個）",
   "Widget.Group.ChromeLocked": "小工具組需要持續可見的標題列",
   "Widget.Group.Navigation.Auto": "自動",
   "Widget.Group.Navigation.Combined": "組合標題",

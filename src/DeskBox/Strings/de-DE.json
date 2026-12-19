@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "Mausradwechsel in der Titelleiste zulassen",
   "Widget.Group.HoverSwitch": "Tabs beim Zeigen wechseln",
   "Widget.Group.RequiresVisibleTitle": "Gruppieren erfordert eine Standard- oder kompakte Titelleiste",
-  "Widget.Group.MaxMembersReached": "Gruppe ist voll (max. 8 Widgets)",
+  "Widget.Group.MaxMembersReached": "Gruppe ist voll (max. 64 Widgets)",
   "Widget.Group.ChromeLocked": "Widget-Gruppen benötigen eine sichtbare Titelleiste",
   "Widget.Group.Navigation.Auto": "Automatisch",
   "Widget.Group.Navigation.Combined": "Kombinierter Titel",

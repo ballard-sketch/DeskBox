@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "Allow title-bar wheel switching",
   "Widget.Group.HoverSwitch": "Switch tabs on pointer hover",
   "Widget.Group.RequiresVisibleTitle": "Grouping requires a standard or compact title bar",
-  "Widget.Group.MaxMembersReached": "Group is full (max 8 widgets)",
+  "Widget.Group.MaxMembersReached": "Group is full (max 64 widgets)",
   "Widget.Group.ChromeLocked": "Widget groups require a visible title bar",
   "Widget.Group.Navigation.Auto": "Auto",
   "Widget.Group.Navigation.Combined": "Combined title",

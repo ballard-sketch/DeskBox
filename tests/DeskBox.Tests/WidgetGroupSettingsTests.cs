@@ -85,7 +85,7 @@ public sealed class WidgetGroupSettingsTests
     {
         var settings = new AppSettings
         {
-            Widgets = Enumerable.Range(0, 10)
+            Widgets = Enumerable.Range(0, WidgetGroupSettings.MaximumMemberCount + 2)
                 .Select(index => CreateWidget($"widget-{index}"))
                 .ToList(),
             WidgetGroups =
@@ -93,16 +93,20 @@ public sealed class WidgetGroupSettingsTests
                 new WidgetGroupConfig
                 {
                     Id = "duplicate",
-                    MemberIds = Enumerable.Range(0, 9)
+                    MemberIds = Enumerable.Range(0, WidgetGroupSettings.MaximumMemberCount + 1)
                         .Select(index => $"widget-{index}")
                         .ToList(),
-                    ActiveMemberId = "widget-8"
+                    ActiveMemberId = $"widget-{WidgetGroupSettings.MaximumMemberCount}"
                 },
                 new WidgetGroupConfig
                 {
                     Id = "duplicate",
-                    MemberIds = ["widget-8", "widget-9"],
-                    ActiveMemberId = "widget-8"
+                    MemberIds =
+                    [
+                        $"widget-{WidgetGroupSettings.MaximumMemberCount}",
+                        $"widget-{WidgetGroupSettings.MaximumMemberCount + 1}"
+                    ],
+                    ActiveMemberId = $"widget-{WidgetGroupSettings.MaximumMemberCount}"
                 }
             ]
         };
@@ -113,7 +117,12 @@ public sealed class WidgetGroupSettingsTests
         WidgetGroupConfig group = settings.WidgetGroups[0];
         Assert.Equal(WidgetGroupSettings.MaximumMemberCount, group.MemberIds.Count);
         Assert.Equal("widget-0", group.ActiveMemberId);
-        Assert.Equal(["widget-8", "widget-9"], settings.WidgetGroups[1].MemberIds);
+        Assert.Equal(
+            [
+                $"widget-{WidgetGroupSettings.MaximumMemberCount}",
+                $"widget-{WidgetGroupSettings.MaximumMemberCount + 1}"
+            ],
+            settings.WidgetGroups[1].MemberIds);
         Assert.NotEqual(group.Id, settings.WidgetGroups[1].Id);
     }
 

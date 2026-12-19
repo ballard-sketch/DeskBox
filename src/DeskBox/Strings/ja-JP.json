@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "タイトルバーのホイール切り替えを許可",
   "Widget.Group.HoverSwitch": "ポインターを合わせてタブを切り替える",
   "Widget.Group.RequiresVisibleTitle": "グループ化には標準またはコンパクトなタイトルバーが必要です",
-  "Widget.Group.MaxMembersReached": "グループの上限に達しました（最大 8 個）",
+  "Widget.Group.MaxMembersReached": "グループの上限に達しました（最大 64 個）",
   "Widget.Group.ChromeLocked": "ウィジェットグループには表示可能なタイトルバーが必要です",
   "Widget.Group.Navigation.Auto": "自動",
   "Widget.Group.Navigation.Combined": "統合タイトル",

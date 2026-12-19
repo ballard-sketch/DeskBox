@@ -2175,7 +2175,7 @@
   "Widget.Group.WheelSwitch": "제목 표시줄 휠 전환 허용",
   "Widget.Group.HoverSwitch": "마우스 올려서 탭 전환",
   "Widget.Group.RequiresVisibleTitle": "스택에는 표준 또는 축소 제목 표시줄이 필요합니다",
-  "Widget.Group.MaxMembersReached": "그룹이 가득 찼습니다(최대 8개)",
+  "Widget.Group.MaxMembersReached": "그룹이 가득 찼습니다(최대 64개)",
   "Widget.Group.ChromeLocked": "위젯 그룹에는 항상 보이는 제목 표시줄이 필요합니다",
   "Widget.Group.Navigation.Auto": "자동",
   "Widget.Group.Navigation.Combined": "통합 제목",

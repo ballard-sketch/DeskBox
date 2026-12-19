@@ -9,7 +9,11 @@ namespace DeskBox.Services;
 /// </summary>
 public static class WidgetGroupSettings
 {
-    public const int MaximumMemberCount = 8;
+    /// <summary>
+    /// A sanity bound against corrupt settings, far above what a user needs:
+    /// organizing by category must never push a box out of its group.
+    /// </summary>
+    public const int MaximumMemberCount = 64;
 
     public static WidgetGroupConfig? FindByMember(AppSettings settings, string widgetId)
     {

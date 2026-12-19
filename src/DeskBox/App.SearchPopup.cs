@@ -70,6 +70,14 @@ public partial class App
 
         CancelBackgroundMemoryCleanup();
 
+        // Overlap discovery with window creation on a cold open. Both the grid and
+        // the first keystroke await the same scan. This never queries Everything.
+        if (SettingsService.Settings.Search.SearchShowRecommendations)
+        {
+            var catalog = _searchEngineService.ApplicationCatalog;
+            SafeFireAndForget(() => catalog.GetAsync(CancellationToken.None));
+        }
+
         if (_searchPopupWindow is null)
         {
             CreateSearchPopupWindow();
@@ -147,14 +155,13 @@ public partial class App
 
         EnsureXamlLoopLifelineIfNoOtherWindows();
         var stopwatch = Stopwatch.StartNew();
-        _fileMetaService?.Dispose();
-        _fileMetaService = new FileMetaService();
+        _fileMetaService ??= new FileMetaService();
         var viewModel = new ViewModels.SearchPopupViewModel(
             _searchEngineService,
             SettingsService,
             LocalizationService,
             _searchHistoryService,
-            _fileMetaService);
+            _fileMetaService) { SaveScheduledTodo = SaveSearchTodoAsync };
         var popup = new SearchPopupWindow(viewModel, SettingsService, LocalizationService);
         _searchPopupWindow = popup;
         EventHandler popupShownHandler = (_, _) => CancelBackgroundMemoryCleanup();
@@ -184,16 +191,10 @@ public partial class App
             if (ReferenceEquals(_searchPopupWindow, popup))
             {
                 _searchPopupWindow = null;
-                _searchEngineService?.Dispose();
-                _searchEngineService = null;
-                _everythingSearchService = null;
-                _searchActionService = null;
-                _searchSettings?.OnRuntimeChanged();
-                Log("[Search] Popup shell and search engine discarded; next open will recreate them");
+                _popupReleasePending = true;
+                ReleaseClosedPopupServicesIfIdle();
             }
 
-            _fileMetaService?.Dispose();
-            _fileMetaService = null;
             PerformanceLogger.SampleMemory("search-popup-closed");
             // Closing a transient popup already detaches its visual tree. Do not
             // promote that normal release into a compacting GC while visible
@@ -331,6 +332,7 @@ public partial class App
             Subtitle = recommendation.Subtitle,
             Glyph = recommendation.Glyph,
             DetailPath = recommendation.DetailPath,
+            AppUserModelId = recommendation.AppUserModelId,
             ActionId = recommendation.ActionId,
             TodoWidgetId = recommendation.TodoWidgetId,
             TodoItemId = recommendation.TodoItemId,
@@ -339,7 +341,22 @@ public partial class App
             CustomWidgetItemId = recommendation.CustomWidgetItemId
         };
 
-        switch (recommendation.Kind)
+        if (recommendation.Kind is Models.SearchResultKind.History or Models.SearchResultKind.Favorite)
+        {
+            var query = string.IsNullOrWhiteSpace(recommendation.HistoryQuery)
+                ? recommendation.Title : recommendation.HistoryQuery;
+            OpenSearchPopupCore(query);
+            return;
+        }
+        try { await OpenWidgetSearchResultAsync(item); }
+        catch (Exception ex) { Log($"[Search] Recent item open failed ({ex.GetType().Name})."); }
+    }
+
+    private async Task OpenWidgetSearchResultAsync(Models.SearchResultItem item)
+    {
+        // Leave the input callback before launching a file or changing windows.
+        await Task.Yield();
+        switch (item.Kind)
         {
             case Models.SearchResultKind.Todo:
             case Models.SearchResultKind.QuickCapture:
@@ -351,39 +368,86 @@ public partial class App
                 }
                 break;
 
-            case Models.SearchResultKind.Action when !string.IsNullOrWhiteSpace(recommendation.ActionId):
-                await HandleSearchActionAsync(recommendation.ActionId);
+            case Models.SearchResultKind.Action when !string.IsNullOrWhiteSpace(item.ActionId):
+                await HandleSearchActionAsync(item.ActionId);
                 break;
 
+            case Models.SearchResultKind.PackagedApp:
             case Models.SearchResultKind.File:
             case Models.SearchResultKind.Folder:
-                if (!string.IsNullOrWhiteSpace(recommendation.DetailPath))
+                if (item.LaunchTarget is { Length: > 0 } target)
                 {
-                    DeskBox.Services.ShellLaunchService.FireAndForgetOpenPath(recommendation.DetailPath);
+                    var opened = await ShellLaunchService.OpenPathAsync(target);
+                    if (opened != DeskBox.Services.FileService.OpenItemResult.OpenedOrHandled)
+                        throw new InvalidOperationException($"Search result open failed ({opened}).");
                     if (SettingsService.Settings.Search.SearchSaveHistory)
                     {
                         EnsureSearchHistoryService()?.RecordResult(item);
                     }
                 }
-                else if (!string.IsNullOrWhiteSpace(recommendation.Title))
+                else if (!string.IsNullOrWhiteSpace(item.Title))
                 {
-                    OpenSearchPopupWithQuery(recommendation.Title);
+                    OpenSearchPopupWithQuery(item.Title);
                 }
                 break;
 
-            default:
-                string fallbackQuery = !string.IsNullOrWhiteSpace(recommendation.HistoryQuery)
-                    ? recommendation.HistoryQuery
-                    : recommendation.Title;
-                if (!string.IsNullOrWhiteSpace(fallbackQuery))
-                {
-                    OpenSearchPopupWithQuery(fallbackQuery);
-                }
-                else
-                {
-                    OpenSearchPopup();
-                }
+            case Models.SearchResultKind.Clipboard when !string.IsNullOrWhiteSpace(item.ClipboardItemId):
+                await HandleSearchActionAsync("clipboard-copy:" + item.ClipboardItemId);
                 break;
+        }
+    }
+
+    // Both widget callbacks and popup teardown run on the UI thread. Idle popup
+    // disposal must not invalidate a widget's in-flight query or icon extraction.
+    private int _inlineSearchOperations;
+    private bool _popupReleasePending;
+
+    private void ReleaseClosedPopupServicesIfIdle()
+    {
+        if (!_popupReleasePending || _inlineSearchOperations != 0) return;
+        _popupReleasePending = false;
+        if (_searchPopupWindow is not null) return;
+
+        _fileMetaService?.Dispose();
+        _fileMetaService = null;
+        _searchEngineService?.Dispose();
+        _searchEngineService = null;
+        _everythingSearchService = null;
+        _searchActionService = null;
+        _searchSettings?.OnRuntimeChanged();
+        Log("[Search] Popup shell and search engine discarded; next open will recreate them");
+    }
+
+    private async Task<Models.SearchResponse> SearchInsideWidgetAsync(string query, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var engine = EnsureSearchServicesForUserAction()
+            ?? throw new InvalidOperationException("Search is unavailable.");
+        _inlineSearchOperations++;
+        try
+        {
+            return await engine.SearchPageAsync(query, 0, ViewModels.SearchWidgetViewModel.MaxInlineResults, token);
+        }
+        finally
+        {
+            _inlineSearchOperations--;
+            ReleaseClosedPopupServicesIfIdle();
+        }
+    }
+
+    private async Task LoadWidgetSearchIconsAsync(IReadOnlyList<Models.SearchResultItem> items, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        _fileMetaService ??= new FileMetaService();
+        _inlineSearchOperations++;
+        try
+        {
+            await _fileMetaService.EnrichRecommendationIconsAsync(items, null, token);
+        }
+        finally
+        {
+            _inlineSearchOperations--;
+            ReleaseClosedPopupServicesIfIdle();
         }
     }
 
@@ -470,6 +534,9 @@ public partial class App
                 coordinator.PreferencesChanged += handler;
                 return new SearchWidgetSubscriptionHandle(() => coordinator.PreferencesChanged -= handler);
             },
+            SearchInline: SearchInsideWidgetAsync,
+            OpenResult: OpenWidgetSearchResultAsync,
+            LoadResultIcons: LoadWidgetSearchIconsAsync,
             OpenSearchPopup: OpenSearchPopup,
             OpenSearchPopupWithQuery: OpenSearchPopupWithQuery,
             ExecuteSearchAction: ExecuteSearchActionFromWidgetAsync,
@@ -481,12 +548,13 @@ public partial class App
                 {
                     var pkg = new Windows.ApplicationModel.DataTransfer.DataPackage();
                     pkg.SetText(text);
-                    Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(pkg);
-                    Windows.ApplicationModel.DataTransfer.Clipboard.Flush();
+                    if (!Platform.ClipboardAccess.TryWrite(pkg)) return false;
+                    DeskBoxClipboardWriteScope.MarkText(text);
+                    return true;
                 }
                 catch
                 {
-                    // Ignore transient clipboard lock errors on copy feedback.
+                    return false;
                 }
             },
             SetPrivacyMaskPreference: masked =>
@@ -513,11 +581,12 @@ public partial class App
                 {
                     dq.TryEnqueue(() => action());
                 }
-            });
+            }) { SaveScheduledTodo = SaveSearchTodoAsync };
     }
 
     private void DisposeSearchServices()
     {
+        _popupReleasePending = false;
         CancelGlobalSearchClipboardOcr();
         _searchSettings?.OnRuntimeStopping();
         var popup = _searchPopupWindow;
@@ -546,6 +615,7 @@ public partial class App
         _searchEngineService?.Dispose();
         _searchEngineService = null;
         _everythingSearchService = null;
+        _searchHistoryService?.Session.Clear();
         _searchHistoryService = null;
         _searchActionService = null;
         _searchSettings?.OnRuntimeChanged();

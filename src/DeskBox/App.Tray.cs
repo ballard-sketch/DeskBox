@@ -45,9 +45,7 @@ public partial class App
     {
         _trayHost?.Dispose();
         _trayHost = new NativeTrayIconHost("DeskBox Tray Host");
-        _trayHost.SetIconPath(AppBranding.ResolveTrayIconPath(
-            SettingsService.Settings.Core.TrayIconStyle ?? "System",
-            IsTaskbarDarkThemeActive()));
+        _trayHost.TaskbarAppearanceChanged += ScheduleTrayThemeRefresh;
         RefreshTrayToolTipText();
 
         _trayHost.RightClickRequested += ShowTrayContextMenuFromTray;
@@ -173,12 +171,15 @@ public partial class App
 
                 if (_trayHost is { IsCreated: false })
                 {
+                    // Explorer may become ready under a different theme than at logon.
+                    RefreshTrayIconPath();
                     _ = _trayHost.TryCreateIcon();
                 }
 
                 if (IsTraySurfaceUsable())
                 {
                     MarkStartupLifelineEstablished();
+                    ScheduleTrayThemeRefresh();
                     if (attempt > 1)
                     {
                         Log($"[Tray] Tray surface created on retry attempt {attempt}");
@@ -646,18 +647,6 @@ public partial class App
         };
     }
 
-    private DrawingPoint GetTrayContextMenuAnchorPoint(DrawingPoint fallbackPoint)
-    {
-        if (TryGetTrayIconIdentity(out var trayIconWindowHandle, out var trayIconId, out uint trayNumericId) &&
-            Win32Helper.TryGetNotifyIconRect(trayIconWindowHandle, trayIconId, out var iconRect, trayNumericId) &&
-            IsUsableTrayIconRect(iconRect))
-        {
-            return GetTrayContextMenuAnchorPointFromIconRect(iconRect, fallbackPoint);
-        }
-
-        return GetFallbackTrayContextMenuAnchorPoint(fallbackPoint);
-    }
-
     private bool TryGetTrayIconIdentity(out IntPtr windowHandle, out Guid id, out uint numericId)
     {
         windowHandle = IntPtr.Zero;
@@ -673,32 +662,6 @@ public partial class App
         id = trayHost.IconId;
         numericId = trayHost.NumericId;
         return windowHandle != IntPtr.Zero && (id != Guid.Empty || numericId != 0);
-    }
-
-    private static DrawingPoint GetTrayContextMenuAnchorPointFromIconRect(
-        Win32Helper.RECT iconRect,
-        DrawingPoint fallbackPoint)
-    {
-        int centerX = iconRect.Left + ((iconRect.Right - iconRect.Left) / 2);
-        int centerY = iconRect.Top + ((iconRect.Bottom - iconRect.Top) / 2);
-        var anchor = new DrawingPoint(centerX - (TrayContextMenuEstimatedWidth / 2), centerY);
-
-        if (!Win32Helper.TryGetMonitorWorkArea(centerX, centerY, out var monitor, out var workArea))
-        {
-            return anchor;
-        }
-
-        var edge = GetNearestTaskbarEdge(iconRect, monitor, workArea);
-        anchor = edge switch
-        {
-            TaskbarEdge.Bottom => new DrawingPoint(anchor.X, workArea.Bottom - 1),
-            TaskbarEdge.Top => new DrawingPoint(anchor.X, workArea.Top),
-            TaskbarEdge.Right => new DrawingPoint(workArea.Right - 1, centerY),
-            TaskbarEdge.Left => new DrawingPoint(workArea.Left, centerY),
-            _ => GetFallbackTrayContextMenuAnchorPoint(fallbackPoint)
-        };
-
-        return ClampPointToRect(anchor, monitor);
     }
 
     private static DrawingPoint GetFallbackTrayContextMenuAnchorPoint(DrawingPoint point)
@@ -1358,6 +1321,41 @@ public partial class App
         return Win32Helper.IsSystemTaskbarDarkMode();
     }
 
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _trayThemeRefreshTimer;
+
+    private void ScheduleTrayThemeRefresh()
+    {
+        if (IsShuttingDown || _trayHost is not { DesiredVisible: true } || UiDispatcherQueue is not { } queue)
+        {
+            return;
+        }
+
+        if (_trayThemeRefreshTimer is null)
+        {
+            _trayThemeRefreshTimer = queue.CreateTimer();
+            _trayThemeRefreshTimer.Interval = TimeSpan.FromMilliseconds(750);
+            _trayThemeRefreshTimer.IsRepeating = false;
+            _trayThemeRefreshTimer.Tick += OnTrayThemeRefresh;
+        }
+
+        _trayThemeRefreshTimer.Stop();
+        _trayThemeRefreshTimer.Start();
+    }
+
+    private void OnTrayThemeRefresh(Microsoft.UI.Dispatching.DispatcherQueueTimer sender, object args)
+    {
+        if (!IsShuttingDown && _trayHost is { DesiredVisible: true })
+        {
+            RefreshTrayIconPath();
+        }
+    }
+
+    private void RefreshTrayIconPath()
+    {
+        string style = SettingsService.Settings.Core.TrayIconStyle ?? "System";
+        _trayHost?.SetIconPath(AppBranding.ResolveTrayIconPath(style, IsTaskbarDarkThemeActive()));
+    }
+
     private void UpdateTrayIconAppearance()
     {
         TrayContextMenuWindow.DismissActiveIfOpen();
@@ -1387,7 +1385,7 @@ public partial class App
         }
 
         _trayHost.DesiredVisible = true;
-        _trayHost.SetIconPath(AppBranding.ResolveTrayIconPath(style, IsTaskbarDarkThemeActive()));
+        RefreshTrayIconPath();
         if (!_trayHost.IsCreated)
         {
             // Same bounded retry as startup: the taskbar may be absent or
@@ -1479,6 +1477,13 @@ public partial class App
 
     private void CloseTrayAndLifelineForShutdown()
     {
+        if (_trayThemeRefreshTimer is not null)
+        {
+            _trayThemeRefreshTimer.Stop();
+            _trayThemeRefreshTimer.Tick -= OnTrayThemeRefresh;
+            _trayThemeRefreshTimer = null;
+        }
+
         if (_trayMenuPrewarmTimer is not null)
         {
             _trayMenuPrewarmTimer.Stop();

@@ -12,7 +12,8 @@ public static partial class IconHelper
         BitmapImage? Icon,
         bool IsSharedTypeIcon,
         string ResolvedPath = "",
-        IconLoadStatus Status = IconLoadStatus.Ready)
+        IconLoadStatus Status = IconLoadStatus.Ready,
+        long RetryAt = 0)
     {
         internal bool Retryable => Status is IconLoadStatus.RetryLater or IconLoadStatus.ProxyUnavailable;
     }
@@ -33,10 +34,7 @@ public static partial class IconHelper
             return false;
         }
 
-        if (extension.Equals(".exe", StringComparison.OrdinalIgnoreCase) ||
-            extension.Equals(".ico", StringComparison.OrdinalIgnoreCase) ||
-            ShortcutHelper.IsShortcutPath(path) ||
-            ShortcutHelper.IsInternetShortcutPath(path))
+        if (RequiresInstanceIcon(path))
         {
             return false;
         }
@@ -84,17 +82,15 @@ public static partial class IconHelper
             bool isMedia = IsMediaFile(path);
             if (knownStamp is { IsValid: true } stamp)
             {
-                int thumbDecodeWidth = decodePixelWidth <= 0
-                    ? 96
-                    : Math.Clamp(decodePixelWidth, 24, 256);
+                int thumbDecodeWidth = ThumbnailWidth(decodePixelWidth);
                 string prefix = isMedia ? "thumb" : "shell-thumb";
                 string thumbKey =
                     $"{prefix}:{normalizedCacheScope}|{path}:{stamp.FileSize:x}:{stamp.LastWriteTimeUtcTicks:x}:decode={thumbDecodeWidth}";
                 lock (s_thumbLock)
                 {
-                    if (s_thumbCache.TryGetValue(thumbKey, out Task<BitmapImage?>? thumbTask) &&
+                    if (s_thumbCache.TryGetValue(thumbKey, out var thumbTask) &&
                         thumbTask.IsCompletedSuccessfully &&
-                        thumbTask.Result is { } cachedThumb)
+                        thumbTask.Result.Image is { } cachedThumb)
                     {
                         TouchThumbnailLruLocked(thumbKey);
                         s_thumbLastAccess[thumbKey] = Stopwatch.GetTimestamp();
@@ -283,7 +279,7 @@ public static partial class IconHelper
                 bool inspected = false;
                 for (LinkedListNode<string>? node = s_thumbLru.Last; node is not null; node = node.Previous)
                 {
-                    if (!s_thumbCache.TryGetValue(node.Value, out Task<BitmapImage?>? task))
+                    if (!s_thumbCache.TryGetValue(node.Value, out var task))
                     {
                         continue;
                     }

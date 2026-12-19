@@ -333,6 +333,8 @@ begin
   Result := DirectInstallUpgrade and (PageID = wpSelectDir);
 end;
 
+#include "DeskBox.ImageGuard.iss"
+
 function PrepareToInstall(var NeedsRestart: Boolean): string;
 var
   DependencyError: string;
@@ -342,6 +344,20 @@ var
   StoppedAnyProcess: Boolean;
 begin
   Result := '';
+  // Check the final Inno directory before stopping any process. This also
+  // catches an overridden directory or a concurrent update after discovery.
+  if AutomaticUpdate and (not SameInstallPath(WizardDirValue, ExistingInstallPath)) then
+  begin
+    Result := FmtMessage(ExpandConstant('{cm:UpgradeDirectoryMismatch}'), [ExistingInstallPath, WizardDirValue]);
+    Exit;
+  end;
+  if AutomaticUpdate and (not CanUpgradeDeskBoxInPlace(WizardDirValue)) then
+  begin
+    Log('DeskBox installation changed during automatic update.');
+    Result := SetupMessage(msgSetupAborted);
+    Exit;
+  end;
+
   if (PendingPerUserMigrationSourcePath <> '') and
      IsAdminInstallMode and
      IsPerUserProfileInstallPath(WizardDirValue) then
@@ -362,7 +378,7 @@ begin
   // per-user source install being migrated to Program Files, and any unregistered
   // DeskBox.exe holding the single-instance mutex.
   if not StopDeskBoxProcessesAtPath(WizardDirValue) then
-    Log('DeskBox path-scoped process shutdown failed; Setup will continue with Restart Manager handling file locks.');
+    Log('DeskBox path-scoped shutdown incomplete; checking image availability.');
 
   if (PendingPerUserMigrationSourcePath <> '') and
      (not SameInstallPath(PendingPerUserMigrationSourcePath, WizardDirValue)) then
@@ -385,7 +401,21 @@ begin
   // Give the process time to fully exit before Restart Manager / migration uninstall runs.
   if StoppedAnyProcess then
     Sleep(2000);
-  Log('DeskBox process termination completed.');
+  if not ReserveDeskBoxImage(WizardDirValue) then
+  begin
+    Result := ExpandConstant('{cm:UpdateImageBusy}');
+    Exit;
+  end;
+  ReleaseDeskBoxImage;
+  if PendingPerUserMigrationSourcePath <> '' then
+  begin
+    if not ReserveDeskBoxImage(PendingPerUserMigrationSourcePath) then
+    begin
+      Result := ExpandConstant('{cm:UpdateImageBusy}');
+      Exit;
+    end;
+    ReleaseDeskBoxImage;
+  end;
 
   if PendingPerUserMigrationSourcePath <> '' then
   begin
@@ -396,6 +426,14 @@ begin
     begin
       Result := MigrationError;
       Exit;
+    end;
+    // The old uninstaller may remove StartupApproved along with Run. Carry
+    // the opt-out across that gap without modifying Windows approval bytes.
+    if PendingPerUserMigrationOptOut then
+    begin
+      RegDeleteValue(HKEY_CURRENT_USER, DeskBoxInstallStateKey, 'PendingStartupRepairDir');
+      if not RegWriteStringValue(HKEY_CURRENT_USER, DeskBoxInstallStateKey, 'StartupOptOutDir', NormalizeDirPath(WizardDirValue)) then
+        Log('Unable to persist the previous startup opt-out.');
     end;
     if PendingPerUserMigrationAutoStart and not IsOtherUserProfileInstallPath(PendingPerUserMigrationSourcePath) then
       if not RegWriteStringValue(HKEY_CURRENT_USER, DeskBoxInstallStateKey, 'PendingStartupRepairDir', NormalizeDirPath(WizardDirValue)) then

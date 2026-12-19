@@ -17,11 +17,15 @@ public partial class WidgetItem : ObservableObject
 
     /// <summary>Absolute path to the item on disk.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TypeText), nameof(ContentText))]
     [NotifyPropertyChangedFor(nameof(FullPath))]
     [NotifyPropertyChangedFor(nameof(FallbackGlyph))]
     public partial string Path { get; set; } = string.Empty;
 
     public string FullPath => Path;
+
+    // A lazy, in-memory lookup for tag filtering. Never authorizes a file operation.
+    internal string? TagIdentity { get; set; }
 
     /// <summary>Resolved target path when the item is a .lnk shortcut.</summary>
     [ObservableProperty]
@@ -32,9 +36,11 @@ public partial class WidgetItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(IconVisibility))]
     [NotifyPropertyChangedFor(nameof(FallbackIconVisibility))]
     public partial BitmapImage? Icon { get; set; }
+    internal int? LastFailedIconVersion { get; set; }
 
     /// <summary>File size in bytes (0 for folders).</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SizeText), nameof(ContentText))]
     [NotifyPropertyChangedFor(nameof(SecondaryInfo))]
     public partial long FileSize { get; set; }
 
@@ -50,6 +56,7 @@ public partial class WidgetItem : ObservableObject
 
     /// <summary>Last modification timestamp.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DateText), nameof(ContentText))]
     [NotifyPropertyChangedFor(nameof(SecondaryInfo))]
     public partial DateTime LastModified { get; set; }
 
@@ -148,6 +155,13 @@ public partial class WidgetItem : ObservableObject
 
     internal bool IsNamespaceShortcutKindResolved { get; set; }
 
+    public string SizeText => IsFolder ? "—" : FormatFileSize(FileSize);
+    public string DateText => LastModified == default ? "—" : LastModified.ToString("g");
+    public string TypeText => IsFolder ? Localize("Common.NewFolder") :
+        System.IO.Path.GetExtension(Path).TrimStart('.').ToUpperInvariant() is { Length: > 0 } ext
+            ? ext : Localize("ExplorerMenu.NoExtension");
+    public string ContentText => TypeText + "   ·   " + (IsFolder ? DateText : SizeText + Environment.NewLine + DateText);
+
     public string SecondaryInfo
     {
         get
@@ -176,7 +190,7 @@ public partial class WidgetItem : ObservableObject
             ? "\uE71B"
             : string.Equals(System.IO.Path.GetExtension(Path), ".exe", StringComparison.OrdinalIgnoreCase)
                 ? "\uECAA"
-                : "\uE7C3";
+                : Helpers.IconHelper.IsImageFile(Path) ? "\uE91B" : "\uE7C3";
 
     private static string FormatFileSize(long bytes)
     {

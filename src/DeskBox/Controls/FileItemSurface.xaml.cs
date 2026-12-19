@@ -173,6 +173,12 @@ public sealed partial class FileItemSurface : UserControl, INotifyPropertyChange
     internal bool IsPointWithinListPrimaryContent(
         Windows.Foundation.Point point)
     {
+        // Details columns belong to the file. Plain list rows retain Explorer's
+        // background hit zone to the right of the name.
+        if (LayoutContext?.DisplayMode == ExplorerView.Details)
+        {
+            return true;
+        }
         if (_listIconHost is not { } iconHost ||
             _listTextHost is not { } textHost)
         {
@@ -421,6 +427,20 @@ public sealed partial class FileItemSurface : UserControl, INotifyPropertyChange
                     null);
             }
         }
+    }
+
+    private void FileIcon_ImageFailed(object sender, ExceptionRoutedEventArgs args)
+    {
+        if (sender is not Image { DataContext: WidgetItem item, Source: { } failed } image ||
+            !ReferenceEquals(item.Icon, failed) || LayoutContext is not { } viewModel) return;
+
+        // Do not change a binding while WinUI is applying its source. The row may
+        // already have been recycled by the time the dispatcher reaches us.
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (ReferenceEquals(image.DataContext, item) && ReferenceEquals(item.Icon, failed) &&
+                ReferenceEquals(LayoutContext, viewModel)) viewModel.OnFileIconFailed(item);
+        });
     }
 
     private void DetachLayoutSubtree(FrameworkElement layout)

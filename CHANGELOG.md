@@ -1,28 +1,40 @@
 # Changelog
 
+## 1.6.4 - Unreleased
+
+### English
+
+- **Icons and thumbnails** — Fixed generic document icons on some Microsoft Store app shortcuts. Icons now appear as they load, and replacing a file at the same path no longer leaves the old thumbnail behind.
+- **Search** — The search window opens without waiting for recommended apps and reserves space for their icons to reduce layout shifts. Closing it no longer interrupts searches in widgets.
+- **Direct installer** — If DeskBox.exe is still in use, Setup stops before replacing files and explains how to disconnect DeskBox MCP in your AI client before retrying.
+
+### 中文
+
+- **图标与缩略图** — 修复部分 Microsoft Store 应用快捷方式显示为白纸图标的问题。图标加载好即可显示，替换同路径文件后不再沿用旧缩略图。
+- **搜索** — 搜索窗口打开时不再等待推荐应用加载，并提前预留图标位置，减少布局跳动。关闭搜索窗口也不会中断格子内的搜索。
+- **直装版安装** — 若 DeskBox.exe 仍被占用，安装程序会在替换文件前暂停，并提示如何在 AI 客户端中断开 DeskBox MCP 连接后重试。
+
 ## 1.6.3 - Unreleased
 
 ### English
 
-- **Discuss a widget before changing it.** Ask Studio how the current widget works or request two design options. The current revision stays available while you discuss the alternatives.
-- **Continue longer editing sessions.** Studio compacts older conversation context and lets you page through the history. With a vision-capable model, you can attach a reference image and keep refining the same widget.
-- **Check generated changes in the preview.** After a creation, chat edit or external agent import, Studio reports findings for the current view. Automatic repair compares measurements under the same conditions and offers design options when progress stalls.
-- **Connect widgets to local JSON.** Map arrays from a file or command output to a list and retain the last valid reading on transient failures. Command sources are available in the Direct edition.
-- **Follow Workshop conversations.** Replies support Markdown tables and lists. The process view shows stages as they start, and external agents can refine a staged preview and read its review results.
-- **Organize files from File Explorer.** The DeskBox context menu can import selected files into a new widget or map a folder to a widget.
-- **Direct installation and hotkeys.** The installer and DeskBox binaries support publisher signature verification. Installing under Program Files enables global hotkeys and Alt+V Quick Paste while an administrator window has focus.
-- **Choose when idle memory is reclaimed.** Idle working-set compaction and idle cache cleanup now use the same delay list (10 seconds to 15 minutes) and can each be turned off. Compaction defaults to 10 seconds and cache cleanup to 15 minutes.
+- **Files** — Browse folders in eight views, filter files, and add custom tags. Undo and redo now check for file changes.
+- **Quick settings** — Adjust widget appearance, tab layout, and file stacking directly from the right-click menu.
+- **Widget Studio** — Use reference images, edit previews directly, and build widgets with editable tables.
+- **Search and Todo** — Resume a search or create tasks with dates and reminders from the search box.
+- **Weather and Music** — Switch between saved cities, check hourly precipitation, and find local lyrics automatically.
+- **Personalization and storage** — Preview styles on your wallpaper, move app data, and manage backups in one place. Added Turkish.
+- **Reliability** — Improved startup, drag and drop, and multi-monitor layout recovery. Direct installers are now digitally signed.
 
 ### 中文
 
-- **先问问题，再决定是否修改。** 可以请工坊解释当前格子的行为，或比较两种设计方案。讨论期间保留当前版本，选定方案后再继续制作。
-- **多轮修改保留上下文。** 较早的对话会压缩，历史消息可按页查看。使用支持图片输入的模型时，可以附上参考图，继续调整同一个格子。
-- **在预览里核对生成结果。** 新建、聊天修改和外部 Agent 导入后，工坊显示当前视图的检查结果。自动修复会比较同一预览条件下的前后测量值；改善不足时可直接查看其他方案。
-- **格子接入本地 JSON 数据。** 可以把文件或命令输出中的数组映射为列表；短暂读取失败时保留上一次有效数据。命令来源适用于直装版。
-- **工坊对话更清晰。** 回复支持 Markdown 表格和列表，制作过程仅展示实际开始的阶段；外部 Agent 可以接着上一次暂存的预览修改，读取对应版本的检查结果。
-- **从资源管理器整理文件。** 使用 DeskBox 右键菜单，可以把选中的文件导入新格子，也可以把文件夹映射为格子。
-- **直装版安装与快捷键。** 安装器和 DeskBox 自有程序支持发布者签名验证。安装到 Program Files 后，管理员窗口位于前台时也可以使用全局快捷键和 Alt+V 快捷粘贴。
-- **自选空闲内存回收时机。** 「空闲时压缩内存占用」和「空闲缓存回收」使用同一组时长（10 秒至 15 分钟），都可以单独关闭。压缩默认 10 秒，缓存清理默认 15 分钟。
+- **文件格子** — 支持 8 种视图、智能筛选和自定义标签。撤销与重做前会检查文件变化。
+- **快捷设置** — 右键即可调整格子外观、标签布局和文件叠放。
+- **组件工坊** — 支持参考图、直接编辑预览和可编辑表格。
+- **搜索与待办** — 可继续上次搜索，也能在搜索框创建带日期和提醒的待办。
+- **天气与音乐** — 可切换常用城市、查看逐小时降水，自动查找本地歌词。
+- **个性化与存储** — 可在桌面壁纸上预览样式，集中管理数据迁移和备份。新增土耳其语。
+- **稳定性** — 改进启动、文件拖放和多屏布局恢复。直装版安装包新增数字签名。
 
 ## 1.6.2 - 2026-11-25
 

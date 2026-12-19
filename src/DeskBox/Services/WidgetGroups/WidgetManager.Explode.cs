@@ -17,28 +17,6 @@ public sealed partial class WidgetManager
 {
     private const int ExplodeLayoutGap = 16;
 
-    private sealed record ExplodedGroupSnapshot(
-        string Name,
-        IReadOnlyList<string> MemberIds,
-        string ActiveMemberId);
-
-    /// <summary>Placement fields of one widget captured before the explode layout rewrites them.</summary>
-    private sealed record WidgetPlacementSnapshot(
-        double X,
-        double Y,
-        double Width,
-        double Height,
-        int BoundsCoordinateVersion,
-        string? PositionAnchor,
-        double PositionMarginX,
-        double PositionMarginY,
-        string? PositionMonitorKey,
-        string? PositionMonitorDeviceName,
-        string? PositionMonitorStableId,
-        bool? PositionMonitorWasPrimary,
-        DateTimeOffset? LastUserPlacementUtc,
-        string? LastUserPlacementTopologyKey);
-
     private List<ExplodedGroupSnapshot>? _explodedGroups;
     private Dictionary<string, WidgetPlacementSnapshot>? _explodedPlacements;
 
@@ -116,6 +94,8 @@ public sealed partial class WidgetManager
         _explodedGroups = snapshots;
         _explodedPlacements = placements;
         List<string> memberIds = snapshots.SelectMany(snapshot => snapshot.MemberIds).ToList();
+        // Saved before anything else can fail: dissolving is already persisted.
+        _ = ExplodeStateStore.TrySave(new ExplodeState(snapshots, placements));
         ArrangeExplodedWidgets(memberIds);
         StartExplodePeekWatch(memberIds);
         App.Log($"[Explode] Exploded groups={snapshots.Count} widgets={memberIds.Count}");
@@ -202,7 +182,22 @@ public sealed partial class WidgetManager
             }
         }
 
+        ExplodeStateStore.Delete();
         return rebuilt;
+    }
+
+    /// <summary>Rebuilds the groups when DeskBox last closed while they were exploded.</summary>
+    public async Task RecoverExplodedWidgetGroupsAsync()
+    {
+        if (AreWidgetGroupsExploded || ExplodeStateStore.Load() is not { Groups.Count: > 0 } state)
+        {
+            return;
+        }
+
+        _explodedGroups = state.Groups;
+        _explodedPlacements = state.Placements;
+        int rebuilt = await GatherExplodedWidgetGroupsAsync();
+        App.Log($"[Explode] Recovered groups={rebuilt}");
     }
 
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _explodePeekTimer;
@@ -298,33 +293,20 @@ public sealed partial class WidgetManager
 
         RectInt32 workArea = DisplayArea.Primary.WorkArea;
         double scale = WidgetPositioningService.GetDpiScale(workArea);
-        int left = workArea.X + ExplodeLayoutGap;
-        int right = workArea.X + workArea.Width - ExplodeLayoutGap;
-        int bottom = workArea.Y + workArea.Height - ExplodeLayoutGap;
-        int x = left;
-        int y = workArea.Y + ExplodeLayoutGap;
-        int rowHeight = 0;
+        IReadOnlyList<RectInt32> layout = ExplodeLayout.Arrange(
+            configs.Select(config => new SizeInt32(
+                (int)Math.Round(config.Width * scale),
+                (int)Math.Round(config.Height * scale))).ToList(),
+            workArea,
+            ExplodeLayoutGap);
 
-        foreach (WidgetConfig config in configs)
+        for (int index = 0; index < configs.Count; index++)
         {
-            int width = Math.Clamp((int)Math.Round(config.Width * scale), 1, Math.Max(1, right - left));
-            int height = Math.Clamp((int)Math.Round(config.Height * scale), 1, Math.Max(1, bottom - y));
-            if (x > left && x + width > right)
-            {
-                x = left;
-                y += rowHeight + ExplodeLayoutGap;
-                rowHeight = 0;
-            }
-
-            // Past the bottom edge the remaining widgets overlap on the last
-            // row instead of leaving the screen.
-            int top = Math.Min(y, Math.Max(workArea.Y, bottom - height));
-            var bounds = new RectInt32(x, top, width, height);
+            WidgetConfig config = configs[index];
+            RectInt32 bounds = layout[index];
             WidgetPositioningService.UpdateConfigFromPhysicalBounds(config, bounds, workArea);
             WidgetPositioningService.CaptureAnchor(config, bounds, workArea);
             config.LastUserPlacementUtc = DateTimeOffset.UtcNow;
-            x += width + ExplodeLayoutGap;
-            rowHeight = Math.Max(rowHeight, height);
         }
 
         _settingsService.SaveDebounced();

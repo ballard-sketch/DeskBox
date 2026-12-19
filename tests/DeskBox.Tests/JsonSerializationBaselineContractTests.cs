@@ -18,6 +18,7 @@ public sealed class JsonSerializationBaselineContractTests : IDisposable
         var expected = new Dictionary<string, int>(StringComparer.Ordinal)
         {
             ["src/DeskBox/App.PgoSeed.cs"] = 2,
+            ["src/DeskBox/Services/WidgetGroups/ExplodeStateStore.cs"] = 2,
             ["src/DeskBox/Platform/StoreProfileUpgrade.cs"] = 1,
             // 3: update-check manifest, GitHub release fallback, and the
             // display-only content-manifest fetch (release-notes window).
@@ -105,8 +106,8 @@ public sealed class JsonSerializationBaselineContractTests : IDisposable
             Assert.Equal(expectedCount, actual[path]);
         }
 
-        Assert.Equal(50, actual.Count);
-        Assert.Equal(156, actual.Values.Sum());
+        Assert.Equal(51, actual.Count);
+        Assert.Equal(158, actual.Values.Sum());
 
         string[] expectedContextOwners =
         [

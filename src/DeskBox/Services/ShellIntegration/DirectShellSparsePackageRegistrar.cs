@@ -268,6 +268,15 @@ public sealed class DirectShellSparsePackageRegistrar
 
         try
         {
+            DesktopClassicMenuRegistrar.Remove();
+        }
+        catch
+        {
+            // Non-fatal for the same reason as the package removal below.
+        }
+
+        try
+        {
             using var hardExitWatchdog = new Timer(
                 static _ => Environment.Exit(0),
                 state: null,

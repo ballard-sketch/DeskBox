@@ -10,7 +10,12 @@ public enum DeskBoxProtocolAction
 {
     BackgroundStartup,
     OpenStudio,
-    InstallWidget
+    InstallWidget,
+    AiOrganize,
+    ToggleExplode,
+    NewWidget,
+    ToggleWidgets,
+    OpenSettings
 }
 
 public sealed record DeskBoxProtocolIntent(
@@ -219,6 +224,36 @@ public static class DeskBoxProtocolActivationService
             case "shell-queue":
             {
                 intent = new DeskBoxProtocolIntent(DeskBoxProtocolAction.BackgroundStartup);
+                return true;
+            }
+
+            case "ai-organize":
+            {
+                intent = new DeskBoxProtocolIntent(DeskBoxProtocolAction.AiOrganize);
+                return true;
+            }
+
+            case "explode":
+            {
+                intent = new DeskBoxProtocolIntent(DeskBoxProtocolAction.ToggleExplode);
+                return true;
+            }
+
+            case "new-widget":
+            {
+                intent = new DeskBoxProtocolIntent(DeskBoxProtocolAction.NewWidget);
+                return true;
+            }
+
+            case "toggle-widgets":
+            {
+                intent = new DeskBoxProtocolIntent(DeskBoxProtocolAction.ToggleWidgets);
+                return true;
+            }
+
+            case "settings":
+            {
+                intent = new DeskBoxProtocolIntent(DeskBoxProtocolAction.OpenSettings);
                 return true;
             }
 

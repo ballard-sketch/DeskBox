@@ -27,6 +27,42 @@ public partial class App
             return;
         }
 
+        // Desktop right-click entries. All are reversible UI actions: the
+        // organizer moves nothing before the user confirms its preview.
+        if (intent.Action == DeskBoxProtocolAction.AiOrganize)
+        {
+            ShowAiDesktopOrganizeWindow();
+            return;
+        }
+
+        if (intent.Action == DeskBoxProtocolAction.ToggleExplode)
+        {
+            await ToggleExplodeWidgetGroupsAsync();
+            return;
+        }
+
+        if (intent.Action == DeskBoxProtocolAction.NewWidget)
+        {
+            if (WidgetManager is { } widgetManager)
+            {
+                await widgetManager.CreateManagedWidgetAsync();
+            }
+
+            return;
+        }
+
+        if (intent.Action == DeskBoxProtocolAction.ToggleWidgets)
+        {
+            await ToggleTrayWidgetsAsync("desktop-menu");
+            return;
+        }
+
+        if (intent.Action == DeskBoxProtocolAction.OpenSettings)
+        {
+            ShowSettingsViaHost(null, null);
+            return;
+        }
+
         if (intent.Action == DeskBoxProtocolAction.OpenStudio)
         {
             ShowCustomWidgetStudio(intent.WidgetId, intent.Idea, autoStartGeneration: false);

@@ -18,6 +18,7 @@ public partial class App
     private ShellContextMenuCommandServer? _shellMenuCommandServer;
     private DirectShellSparsePackageRegistrar? _sparsePackageRegistrar;
     private bool? _lastShellContextMenuEnabled;
+    private string? _lastClassicDesktopMenuState;
     private Window? _activeShellMoreWidgetsWindow;
     // 0 = not shown yet, 1 = shown or being shown (see ShowElevatedShellCommandRejectionNoticeOnce).
     private int _shellMenuElevatedRejectionNoticeShown;
@@ -39,6 +40,7 @@ public partial class App
         _lastShellContextMenuEnabled = initialEnabled;
         _shellMenuStateWriter.WriteSnapshot(force: true);
         ScheduleShellMenuStateRefreshWhileShellUnresolved();
+        SyncClassicDesktopMenu();
 
         SettingsService.SettingsChanged += OnShellMenuSourceChanged;
         SettingsService.LocalPersistCompleted += OnShellMenuLocalPersistCompleted;
@@ -179,6 +181,7 @@ public partial class App
         }
 
         _shellMenuStateWriter?.WriteSnapshot();
+        SyncClassicDesktopMenu();
 
         bool currentEnabled = SettingsService.Settings.Core.EnableShellContextMenu;
         if (_lastShellContextMenuEnabled == currentEnabled)
@@ -202,6 +205,48 @@ public partial class App
                     Log($"[ShellMenu] Live Sparse MSIX reconcile warning: {ex.Message}");
                 }
             });
+        }
+    }
+
+    // The Store package declares its own menu; development roots must not
+    // point the user's desktop menu at a test build.
+    private void SyncClassicDesktopMenu()
+    {
+        if (SuppressFileMutatingStartup ||
+            DeskBoxDataPathService.Current.IsDevelopmentRoot ||
+            DistributionService.IsMicrosoftStore ||
+            DistributionService.IsStorePackageIdentity)
+        {
+            return;
+        }
+
+        try
+        {
+            bool enabled = SettingsService.Settings.Core.EnableShellContextMenu;
+            string exePath = AppExecutablePath.ResolveMainExecutablePath();
+            ShellMenuStrings strings =
+                ShellContextMenuStateWriter.BuildLocalizedStrings(LocalizationService.T, widgetsVisible: null);
+            DesktopClassicMenuItem[] items =
+            [
+                new(strings.CreateManagedWidget, DesktopClassicMenuRegistrar.NewWidgetUri),
+                new(LocalizationService.T("Tray.AiOrganizeDesktop"), DesktopClassicMenuRegistrar.AiOrganizeUri),
+                new(LocalizationService.T("AiOrganize.Button.Explode") + " / " +
+                    LocalizationService.T("AiOrganize.Button.Gather"), DesktopClassicMenuRegistrar.ExplodeUri),
+                new(strings.ToggleAllWidgets, DesktopClassicMenuRegistrar.ToggleWidgetsUri),
+                new(strings.OpenSettings, DesktopClassicMenuRegistrar.SettingsUri)
+            ];
+            string state = string.Join("\n", items.Select(item => item.Label).Prepend(exePath).Prepend($"{enabled}"));
+            if (state == _lastClassicDesktopMenuState)
+            {
+                return;
+            }
+
+            DesktopClassicMenuRegistrar.Apply(enabled, exePath, items);
+            _lastClassicDesktopMenuState = state;
+        }
+        catch (Exception ex)
+        {
+            Log($"[ShellMenu] Desktop menu registration failed: {ex.Message}");
         }
     }
 

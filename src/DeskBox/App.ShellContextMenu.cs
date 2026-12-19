@@ -225,7 +225,7 @@ public partial class App
             bool enabled = SettingsService.Settings.Core.EnableShellContextMenu;
             string exePath = AppExecutablePath.ResolveMainExecutablePath();
             ShellMenuStrings strings =
-                ShellContextMenuStateWriter.BuildLocalizedStrings(LocalizationService.T, widgetsVisible: null);
+                ShellContextMenuStateWriter.BuildLocalizedStrings(LocalizationService.T);
             DesktopClassicMenuItem[] items =
             [
                 new(strings.CreateManagedWidget, DesktopClassicMenuRegistrar.NewWidgetUri),

@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "All-icons shortcut",
+  "AiOrganize.Hotkey.Placeholder": "Click, then press keys",
+  "AiOrganize.Hotkey.Clear": "Clear",
+  "AiOrganize.Hotkey.Failed": "Another program already uses this shortcut.",
   "AiOrganize.Button.Icons": "Pick icons",
   "AiOrganize.Status.Icons": "Picking icons for the categories…",
   "AiOrganize.Result.Icons": "Icons set on {0} widgets. Change or reset them in each widget’s custom icon menu.",

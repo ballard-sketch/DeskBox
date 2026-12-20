@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "Tüm simgeler kısayolu",
+  "AiOrganize.Hotkey.Placeholder": "Tıklayıp tuşlara basın",
+  "AiOrganize.Hotkey.Clear": "Temizle",
+  "AiOrganize.Hotkey.Failed": "Bu kısayol başka bir programca kullanılıyor.",
   "AiOrganize.Button.Icons": "Simge seç",
   "AiOrganize.Status.Icons": "Simgeler seçiliyor…",
   "AiOrganize.Result.Icons": "{0} pencere öğesine simge atandı.",

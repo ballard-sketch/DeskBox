@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "图标总览快捷键",
+  "AiOrganize.Hotkey.Placeholder": "点这里，按下组合键",
+  "AiOrganize.Hotkey.Clear": "清除",
+  "AiOrganize.Hotkey.Failed": "这个组合键已被其他程序占用。",
   "AiOrganize.Button.Icons": "自动配图标",
   "AiOrganize.Status.Icons": "正在为分类挑选图标…",
   "AiOrganize.Result.Icons": "已为 {0} 个格子配上图标。在格子的“自定义图标”里可以改或还原。",

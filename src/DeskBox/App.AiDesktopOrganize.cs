@@ -67,6 +67,41 @@ public partial class App
     }
 
     private AllIconsWindow? _allIconsWindow;
+    private OverviewHotkeyService? _overviewHotkey;
+
+    private void InitializeOverviewHotkey()
+    {
+        if (_overviewHotkey is not null || TrayHostWindowHandle == IntPtr.Zero)
+        {
+            return;
+        }
+
+        _overviewHotkey = new OverviewHotkeyService(
+            TrayHostWindowHandle,
+            () => _ = ToggleAllIconsWindowAsync());
+        AiOrganizeSettingsStore store = AiOrganizeSettingsStore.Current;
+        _ = _overviewHotkey.Apply(store.OverviewHotkeyModifiers, store.OverviewHotkeyKey);
+    }
+
+    /// <summary>Registers and remembers a new shortcut; keeps the old one if refused.</summary>
+    internal bool TrySetOverviewHotkey(uint modifiers, int virtualKey)
+    {
+        InitializeOverviewHotkey();
+        AiOrganizeSettingsStore store = AiOrganizeSettingsStore.Current;
+        if (_overviewHotkey is null)
+        {
+            return false;
+        }
+
+        if (!_overviewHotkey.Apply(modifiers, virtualKey))
+        {
+            _ = _overviewHotkey.Apply(store.OverviewHotkeyModifiers, store.OverviewHotkeyKey);
+            return false;
+        }
+
+        store.SetOverviewHotkey(modifiers, virtualKey);
+        return true;
+    }
 
     /// <summary>"Explode": shows the popup with every icon, or closes it.</summary>
     internal async Task ToggleAllIconsWindowAsync()

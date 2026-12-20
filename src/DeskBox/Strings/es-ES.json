@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "Atajo de todos los iconos",
+  "AiOrganize.Hotkey.Placeholder": "Haz clic y pulsa",
+  "AiOrganize.Hotkey.Clear": "Borrar",
+  "AiOrganize.Hotkey.Failed": "Otro programa ya usa este atajo.",
   "AiOrganize.Button.Icons": "Elegir iconos",
   "AiOrganize.Status.Icons": "Eligiendo iconos…",
   "AiOrganize.Result.Icons": "Iconos asignados a {0} widgets.",

@@ -2259,6 +2259,7 @@ public partial class App : Application
 
     private void InitializeGlobalHotkeyService(LocalizationService localizationService)
     {
+        InitializeOverviewHotkey();
         if (GlobalHotkeyService is null)
         {
             try
@@ -7333,6 +7334,7 @@ public partial class App : Application
             }, shutdownGrace),
             // Hooks must be removed while their owning tray window still exists.
             ShutdownStep.Sync("global-hotkey", () => { GlobalHotkeyService?.Dispose(); GlobalHotkeyService = null; }),
+            ShutdownStep.Sync("overview-hotkey", () => { _overviewHotkey?.Dispose(); _overviewHotkey = null; }),
             ShutdownStep.Sync("widgets", () => WidgetManager?.CloseAll()),
             ShutdownStep.Sync("drag-toast-hud", () => DesktopToastHudService.Shared.Shutdown()),
             ShutdownStep.Sync("desktop-organization-window", () => { _desktopOrganizationWindow?.CloseForShutdown(); _desktopOrganizationWindow = null; }),

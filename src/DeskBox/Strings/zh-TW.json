@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "圖示總覽快速鍵",
+  "AiOrganize.Hotkey.Placeholder": "點這裡，按下組合鍵",
+  "AiOrganize.Hotkey.Clear": "清除",
+  "AiOrganize.Hotkey.Failed": "這個組合鍵已被其他程式佔用。",
   "AiOrganize.Button.Icons": "自動配圖示",
   "AiOrganize.Status.Icons": "正在為分類挑選圖示…",
   "AiOrganize.Result.Icons": "已為 {0} 個格子配上圖示。可在格子的「自訂圖示」中修改或還原。",

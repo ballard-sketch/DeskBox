@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "전체 아이콘 단축키",
+  "AiOrganize.Hotkey.Placeholder": "클릭 후 키 입력",
+  "AiOrganize.Hotkey.Clear": "지우기",
+  "AiOrganize.Hotkey.Failed": "다른 프로그램에서 사용 중인 단축키입니다.",
   "AiOrganize.Button.Icons": "아이콘 자동 설정",
   "AiOrganize.Status.Icons": "아이콘을 고르는 중…",
   "AiOrganize.Result.Icons": "위젯 {0}개에 아이콘을 설정했습니다.",

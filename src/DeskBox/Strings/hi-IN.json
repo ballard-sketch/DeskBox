@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "सभी आइकन का शॉर्टकट",
+  "AiOrganize.Hotkey.Placeholder": "क्लिक कर कुंजियाँ दबाएँ",
+  "AiOrganize.Hotkey.Clear": "हटाएँ",
+  "AiOrganize.Hotkey.Failed": "यह शॉर्टकट किसी अन्य प्रोग्राम में है।",
   "AiOrganize.Button.Icons": "आइकन चुनें",
   "AiOrganize.Status.Icons": "आइकन चुने जा रहे हैं…",
   "AiOrganize.Result.Icons": "{0} विजेट पर आइकन लगाए गए।",

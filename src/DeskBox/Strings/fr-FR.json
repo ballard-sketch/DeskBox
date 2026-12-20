@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "Raccourci toutes les icônes",
+  "AiOrganize.Hotkey.Placeholder": "Cliquer puis appuyer",
+  "AiOrganize.Hotkey.Clear": "Effacer",
+  "AiOrganize.Hotkey.Failed": "Ce raccourci est déjà utilisé.",
   "AiOrganize.Button.Icons": "Choisir les icônes",
   "AiOrganize.Status.Icons": "Choix des icônes…",
   "AiOrganize.Result.Icons": "Icônes définies pour {0} widgets.",

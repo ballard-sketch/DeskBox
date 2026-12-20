@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "اختصار جميع الأيقونات",
+  "AiOrganize.Hotkey.Placeholder": "انقر ثم اضغط المفاتيح",
+  "AiOrganize.Hotkey.Clear": "مسح",
+  "AiOrganize.Hotkey.Failed": "هذا الاختصار مستخدم في برنامج آخر.",
   "AiOrganize.Button.Icons": "اختيار الأيقونات",
   "AiOrganize.Status.Icons": "جارٍ اختيار الأيقونات…",
   "AiOrganize.Result.Icons": "تم تعيين أيقونات لعدد {0} من الأدوات.",

@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "Клавиши для всех значков",
+  "AiOrganize.Hotkey.Placeholder": "Щёлкните и нажмите клавиши",
+  "AiOrganize.Hotkey.Clear": "Очистить",
+  "AiOrganize.Hotkey.Failed": "Это сочетание уже занято.",
   "AiOrganize.Button.Icons": "Подобрать значки",
   "AiOrganize.Status.Icons": "Подбор значков…",
   "AiOrganize.Result.Icons": "Значки назначены виджетам: {0}.",

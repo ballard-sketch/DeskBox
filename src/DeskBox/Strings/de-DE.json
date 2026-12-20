@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "Tastenkürzel für alle Symbole",
+  "AiOrganize.Hotkey.Placeholder": "Klicken und Tasten drücken",
+  "AiOrganize.Hotkey.Clear": "Löschen",
+  "AiOrganize.Hotkey.Failed": "Dieses Kürzel wird bereits verwendet.",
   "AiOrganize.Button.Icons": "Symbole wählen",
   "AiOrganize.Status.Icons": "Symbole werden ausgewählt…",
   "AiOrganize.Result.Icons": "Symbole für {0} Widgets gesetzt.",

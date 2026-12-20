@@ -44,6 +44,22 @@ public sealed class AiOrganizeSettingsStore
     /// <summary>Folders, pictures, archives and documents get their own tab group.</summary>
     public bool SortFilesByType { get; private set; } = true;
 
+    /// <summary>MOD_* flags of the all-icons shortcut; Ctrl+Alt by default.</summary>
+    public uint OverviewHotkeyModifiers { get; private set; } = 0x0001 | 0x0002;
+
+    /// <summary>Virtual key of the shortcut (space by default); 0 turns it off.</summary>
+    public int OverviewHotkeyKey { get; private set; } = 0x20;
+
+    public void SetOverviewHotkey(uint modifiers, int virtualKey)
+    {
+        lock (Gate)
+        {
+            OverviewHotkeyModifiers = modifiers;
+            OverviewHotkeyKey = virtualKey;
+            Save();
+        }
+    }
+
     /// <summary>Double-clicking a blank desktop spot hides/shows the desktop icons.</summary>
     public bool DoubleClickHidesDesktop { get; private set; }
 
@@ -100,6 +116,20 @@ public sealed class AiOrganizeSettingsStore
                 SortFilesByType = byType.GetBoolean();
             }
 
+            if (root.TryGetProperty("overviewHotkeyModifiers", out JsonElement modifiers) &&
+                modifiers.ValueKind == JsonValueKind.Number &&
+                modifiers.TryGetUInt32(out uint parsedModifiers))
+            {
+                OverviewHotkeyModifiers = parsedModifiers;
+            }
+
+            if (root.TryGetProperty("overviewHotkeyKey", out JsonElement key) &&
+                key.ValueKind == JsonValueKind.Number &&
+                key.TryGetInt32(out int parsedKey))
+            {
+                OverviewHotkeyKey = parsedKey;
+            }
+
             if (root.TryGetProperty("doubleClickHidesDesktop", out JsonElement hide) &&
                 hide.ValueKind is JsonValueKind.True or JsonValueKind.False)
             {
@@ -129,6 +159,8 @@ public sealed class AiOrganizeSettingsStore
                 writer.WriteEndArray();
                 writer.WriteBoolean("groupIntoTabs", GroupIntoTabs);
                 writer.WriteBoolean("sortFilesByType", SortFilesByType);
+                writer.WriteNumber("overviewHotkeyModifiers", OverviewHotkeyModifiers);
+                writer.WriteNumber("overviewHotkeyKey", OverviewHotkeyKey);
                 writer.WriteBoolean("doubleClickHidesDesktop", DoubleClickHidesDesktop);
                 writer.WriteEndObject();
             }

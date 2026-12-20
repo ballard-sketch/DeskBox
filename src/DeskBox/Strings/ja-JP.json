@@ -1,4 +1,8 @@
 {
+  "AiOrganize.Hotkey.Label": "全アイコン表示のショートカット",
+  "AiOrganize.Hotkey.Placeholder": "クリックしてキーを押す",
+  "AiOrganize.Hotkey.Clear": "クリア",
+  "AiOrganize.Hotkey.Failed": "このショートカットは他のアプリが使用中です。",
   "AiOrganize.Button.Icons": "アイコンを自動設定",
   "AiOrganize.Status.Icons": "アイコンを選んでいます…",
   "AiOrganize.Result.Icons": "{0} 個のウィジェットに設定しました。",

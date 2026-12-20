@@ -2,6 +2,7 @@ using DeskBox.Helpers;
 using DeskBox.Models;
 using DeskBox.Platform;
 using DeskBox.Services;
+using DeskBox.Services.DragDrop;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -14,8 +15,8 @@ namespace DeskBox.Views;
 
 /// <summary>
 /// "Explode": a temporary popup that shows every icon of every file widget at
-/// once, so nothing stays hidden behind a tab. It only reads; the widgets and
-/// their groups are not touched. Closes on Esc, on losing focus, or shortly
+/// once, so nothing stays hidden behind a tab. The widgets and their groups
+/// are not touched; files change only through the Explorer menu. Closes on Esc, on losing focus, or shortly
 /// after the pointer moves away.
 /// </summary>
 public sealed partial class AllIconsWindow : Window
@@ -33,6 +34,7 @@ public sealed partial class AllIconsWindow : Window
     private readonly ExplodePeekTracker _tracker = new();
     private DateTimeOffset _shownAt;
     private bool _isClosed;
+    private bool _isMenuOpen;
 
     private sealed record Tile(string Name, Button Button);
 
@@ -83,6 +85,7 @@ public sealed partial class AllIconsWindow : Window
             // Clicking anywhere else dismisses the popup. The short delay
             // ignores focus changes while it is still being brought forward.
             if (e.WindowActivationState == WindowActivationState.Deactivated &&
+                !_isMenuOpen &&
                 DateTimeOffset.UtcNow - _shownAt > TimeSpan.FromMilliseconds(600))
             {
                 DispatcherQueue.TryEnqueue(CloseIfOpen);
@@ -112,6 +115,7 @@ public sealed partial class AllIconsWindow : Window
         Activate();
         _ = Win32Helper.SetForegroundWindow(_hWnd);
         _timer.Start();
+        ShellContextMenuProxy.Prewarm();
 
         List<(string Name, string Folder)> widgets = ResolveWidgets(app);
         foreach ((string name, string folder) in widgets)
@@ -252,8 +256,70 @@ public sealed partial class AllIconsWindow : Window
                 App.Log($"[AllIcons] Could not open '{path}': {ex.Message}");
             }
         };
+        button.ContextRequested += async (_, e) =>
+        {
+            e.Handled = true;
+            await ShowExplorerMenuAsync(path);
+        };
         _ = LoadIconAsync(image, path);
         return new Tile(name, button);
+    }
+
+    // The same native menu the widgets use. It lives in another process, so
+    // the popup must not treat the focus change as a dismissal.
+    private async Task ShowExplorerMenuAsync(string path)
+    {
+        if (!Win32Helper.GetCursorPos(out Win32Helper.POINT point))
+        {
+            return;
+        }
+
+        _isMenuOpen = true;
+        ShellContextMenuProxy.MenuResult result = ShellContextMenuProxy.MenuResult.Failed;
+        try
+        {
+            result = await ShellContextMenuProxy.ShowAsync(
+                StoreVirtualizedPathPolicy.ResolveOutboundShellSourcePath(path),
+                point.X,
+                point.Y);
+        }
+        catch (Exception ex)
+        {
+            App.Log($"[AllIcons] Menu failed for '{path}': {ex.Message}");
+        }
+        finally
+        {
+            _isMenuOpen = false;
+        }
+
+        if (_isClosed)
+        {
+            return;
+        }
+
+        // A command may have moved or deleted the file, so the list is stale.
+        // A menu dismissed by clicking elsewhere closes the popup too.
+        if (result == ShellContextMenuProxy.MenuResult.Invoked || !IsPointerOver())
+        {
+            Close();
+        }
+        else
+        {
+            Activate();
+        }
+    }
+
+    private bool IsPointerOver()
+    {
+        if (!Win32Helper.GetCursorPos(out Win32Helper.POINT cursor) ||
+            !Win32Helper.GetWindowRect(_hWnd, out Win32Helper.RECT rect))
+        {
+            return true;
+        }
+
+        const int Margin = 32;
+        return cursor.X >= rect.Left - Margin && cursor.X < rect.Right + Margin &&
+            cursor.Y >= rect.Top - Margin && cursor.Y < rect.Bottom + Margin;
     }
 
     private static async Task LoadIconAsync(Image image, string path)
@@ -293,17 +359,9 @@ public sealed partial class AllIconsWindow : Window
 
     private void CloseWhenPointerLeft()
     {
-        if (!Win32Helper.GetCursorPos(out Win32Helper.POINT cursor) ||
-            !Win32Helper.GetWindowRect(_hWnd, out Win32Helper.RECT rect))
-        {
-            return;
-        }
-
-        const int Margin = 32;
-        bool over = cursor.X >= rect.Left - Margin && cursor.X < rect.Right + Margin &&
-            cursor.Y >= rect.Top - Margin && cursor.Y < rect.Bottom + Margin;
-        // Someone typing a search is still using the popup.
-        bool busy = _search.Text.Length > 0 ||
+        bool over = IsPointerOver();
+        // Someone typing a search or using the menu is still using the popup.
+        bool busy = _isMenuOpen || _search.Text.Length > 0 ||
             (Win32Helper.GetAsyncKeyState(0x01) & 0x8000) != 0;
         if (_tracker.Update(over, overOwnWindow: false, busy, _timer.Interval))
         {

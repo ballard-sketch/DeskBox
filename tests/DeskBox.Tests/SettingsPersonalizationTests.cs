@@ -190,7 +190,10 @@ public sealed class SettingsPersonalizationTests
         Assert.DoesNotContain(SettingsSearchCatalog.Entries, item =>
             item.HeaderKey.StartsWith("Settings.Advanced.", StringComparison.Ordinal));
         Assert.DoesNotContain(SettingsSearchCatalog.Entries, entry => entry.HeaderKey is
-            "Settings.Nav.AiSettings" or "Settings.DataBackup.Restore");
+            "Settings.DataBackup.Restore");
+        // The AI service card sits on General.
+        Assert.Equal("General", Assert.Single(SettingsSearchCatalog.Entries,
+            entry => entry.HeaderKey == "Settings.Nav.AiSettings").SectionTag);
         Assert.Contains(SettingsSearchCatalog.Entries, entry =>
             entry.SectionTag == "Maintenance" && entry.HeaderKey == "Settings.DataBackup.Manual.Title");
         Assert.Equal("Interaction", Assert.Single(SettingsSearchCatalog.Entries,

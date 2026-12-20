@@ -99,7 +99,7 @@ public sealed partial class SettingsWindow : Window
         new Dictionary<string, SettingsSectionRoute>(StringComparer.Ordinal)
         {
             ["General"] = new("General", "Settings.Section.General", null, "General"),
-            ["AiSettings"] = new("AiSettings", "Settings.Nav.AiSettings", "FeatureWidgets", "FeatureWidgets"),
+            ["AiSettings"] = new("AiSettings", "Settings.Nav.AiSettings", "General", "General"),
             ["Appearance"] = new("Appearance", "Settings.Section.Appearance", null, "Appearance"),
             ["Interaction"] = new("Interaction", "Settings.Section.Interaction", null, "Interaction"),
             ["WidgetGroups"] = new("WidgetGroups", "Settings.Section.WidgetGroups", "Interaction", "Interaction"),

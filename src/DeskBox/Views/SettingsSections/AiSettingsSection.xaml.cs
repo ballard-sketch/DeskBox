@@ -259,7 +259,9 @@ public sealed partial class AiSettingsSection : UserControl
         _draftVision = null;
         _editing = false;
         AiInlineApiKeyPasswordBox.Password = string.Empty;
-        AiInlineApiKeyPasswordBox.PlaceholderText = preset.RequiresApiKey ? "sk-..." : string.Empty;
+        // A saved key is never echoed back; dots show that one is stored.
+        AiInlineApiKeyPasswordBox.PlaceholderText = !preset.RequiresApiKey ? string.Empty
+            : isConfigured ? "••••••••••••" : "sk-...";
         AiInlineKeyCard.Header = T(preset.RequiresApiKey ? "CustomWidget.AiConfig.ApiKeyHeader" : "CustomWidget.AiHelp.LocalHeader");
         AiInlineKeyCard.Description = !preset.RequiresApiKey
             ? T("CustomWidget.AiHelp.LocalHint")

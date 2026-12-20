@@ -543,11 +543,11 @@ public sealed class CustomWidgetAgentStudioTests
             StringComparison.Ordinal);
 
         Assert.Contains(
-            "[\"AiSettings\"] = new(\"AiSettings\", \"Settings.Nav.AiSettings\", \"FeatureWidgets\", \"FeatureWidgets\")",
+            "[\"AiSettings\"] = new(\"AiSettings\", \"Settings.Nav.AiSettings\", \"General\", \"General\")",
             routesSource,
             StringComparison.Ordinal);
 
-        Assert.DoesNotContain("x:Name=\"AiSettingsEntryCard\"", windowXaml, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"AiSettingsEntryCard\"", windowXaml, StringComparison.Ordinal);
         Assert.Contains("x:Key=\"AiSettingsSectionTemplate\"", windowXaml, StringComparison.Ordinal);
         Assert.Contains("x:Name=\"AiSettingsSection\"", windowXaml, StringComparison.Ordinal);
 

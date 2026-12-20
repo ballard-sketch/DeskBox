@@ -53,7 +53,7 @@ public sealed class PerformanceSettingsContractTests
         Assert.True(general >= 0 && autoStart > general);
         Assert.True(silentStartup > autoStart);
         Assert.True(performance > silentStartup);
-        Assert.DoesNotContain("x:Name=\"AiSettingsEntryCard\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("x:Name=\"AiSettingsEntryCard\"", xaml,StringComparison.Ordinal);
         Assert.Contains(
             "ItemsSource=\"{Binding AvailablePerformanceModeOptions}\"",
             xaml,

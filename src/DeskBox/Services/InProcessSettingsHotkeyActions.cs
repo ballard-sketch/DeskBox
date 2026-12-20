@@ -18,6 +18,8 @@ public sealed class InProcessSettingsHotkeyActions : ISettingsHotkeyActions
     private readonly Action? _onClipboardRuntimeReconcile;
     private readonly DesktopDoubleClickActivationService? _doubleClickService;
     private readonly SettingsService _settingsService;
+    private readonly Func<GlobalHotkeyGesture>? _readOverviewHotkey;
+    private readonly Func<GlobalHotkeyGesture, bool>? _applyOverviewHotkey;
 
     public InProcessSettingsHotkeyActions(
         GlobalHotkeyService? hotkeyService,
@@ -26,8 +28,12 @@ public sealed class InProcessSettingsHotkeyActions : ISettingsHotkeyActions
         SettingsService settingsService,
         Func<SearchHotkeyService?>? searchHotkeyProvider = null,
         Func<ClipboardHotkeyService?>? clipboardHotkeyProvider = null,
-        Action? onClipboardRuntimeReconcile = null)
+        Action? onClipboardRuntimeReconcile = null,
+        Func<GlobalHotkeyGesture>? readOverviewHotkey = null,
+        Func<GlobalHotkeyGesture, bool>? applyOverviewHotkey = null)
     {
+        _readOverviewHotkey = readOverviewHotkey;
+        _applyOverviewHotkey = applyOverviewHotkey;
         _hotkeyService = hotkeyService;
         _searchHotkeyService = searchHotkeyService;
         _searchHotkeyProvider = searchHotkeyProvider;
@@ -133,6 +139,11 @@ public sealed class InProcessSettingsHotkeyActions : ISettingsHotkeyActions
         _onClipboardRuntimeReconcile?.Invoke();
         ClipboardHotkey?.RefreshRegistration();
     }
+
+    public GlobalHotkeyGesture GetOverviewHotkey() => _readOverviewHotkey?.Invoke() ?? default;
+
+    public bool TryApplyOverviewHotkey(GlobalHotkeyGesture gesture) =>
+        _applyOverviewHotkey?.Invoke(gesture) == true;
 
     public GlobalHotkeyRuntimeState? GetRuntimeState()
     {

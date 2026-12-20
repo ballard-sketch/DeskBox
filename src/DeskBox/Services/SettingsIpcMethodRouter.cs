@@ -233,6 +233,24 @@ public sealed class SettingsIpcMethodRouter
                 });
                 return (true, null, null);
 
+            case SettingsIpcMethods.OverviewHotkeyState:
+                if (_hotkey is null) return unavailable(method);
+                return (true, SettingsIpcPayload.Encode(_hotkey.GetOverviewHotkey(),
+                    SettingsIpcJsonContext.Default.GlobalHotkeyGesture), null);
+
+            case SettingsIpcMethods.OverviewHotkeyApply:
+                if (_hotkey is null) return unavailable(method);
+                if (SettingsIpcPayload.DecodeStruct(payload, SettingsIpcJsonContext.Default.GlobalHotkeyGesture)
+                    is not { } overviewGesture)
+                {
+                    return (false, null, "missing gesture payload");
+                }
+
+                // Window hotkeys can only be registered on the owning UI thread.
+                bool overviewApplied = await DeskBox.Platform.UiDispatch.RunAsync(() =>
+                    Task.FromResult(_hotkey.TryApplyOverviewHotkey(overviewGesture))).ConfigureAwait(false);
+                return (overviewApplied, null, null);
+
             case SettingsIpcMethods.SearchHotkeyApplyGesture:
                 if (_hotkey is null) return unavailable(method);
                 if (SettingsIpcPayload.DecodeStruct(payload, SettingsIpcJsonContext.Default.GlobalHotkeyGesture)

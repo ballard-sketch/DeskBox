@@ -112,6 +112,7 @@ internal static class SettingsSearchCatalog
         new("FileStackSettings", "Settings.FileStacks.Unmatched.Title", "Settings.FileStacks.Unmatched.Description"),
         new("FileStackSettings", "Settings.FileStacks.OrderBy.Title", "Settings.FileStacks.OrderBy.Description"),
         new("Interaction", "Settings.GlobalHotkey.Title", null),
+        new("Interaction", "AiOrganize.Hotkey.Label", null),
         new("Interaction", "Settings.DesktopDoubleClick.Title", "Settings.DesktopDoubleClick.Description"),
         new("Interaction", "Settings.WidgetLayerMode.Title", "Settings.WidgetLayerMode.Description"),
         new("Interaction", "Settings.ClickRaiseScope.Title", "Settings.ClickRaiseScope.Description"),

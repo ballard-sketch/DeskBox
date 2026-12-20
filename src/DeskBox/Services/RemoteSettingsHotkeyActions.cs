@@ -248,6 +248,24 @@ public sealed class RemoteSettingsHotkeyActions : ISettingsHotkeyActions
             payload: null,
             nameof(RefreshClipboardHotkeyRegistration));
 
+    public GlobalHotkeyGesture GetOverviewHotkey()
+    {
+        (bool ok, string? payload, _) = SettingsIpcShell.RequestSyncSafe(
+            _client,
+            SettingsIpcMethods.OverviewHotkeyState);
+        return ok &&
+            SettingsIpcPayload.DecodeStruct(payload, SettingsIpcJsonContext.Default.GlobalHotkeyGesture)
+                is { } gesture
+                ? gesture
+                : default;
+    }
+
+    public bool TryApplyOverviewHotkey(GlobalHotkeyGesture gesture) =>
+        SendApplySync(
+            SettingsIpcMethods.OverviewHotkeyApply,
+            SettingsIpcPayload.Encode(gesture, SettingsIpcJsonContext.Default.GlobalHotkeyGesture),
+            out _);
+
     public DesktopDoubleClickToggleResult TrySetDesktopDoubleClickEnabled(bool enabled)
     {
         (bool ok, string? payload, _) = SettingsIpcShell.RequestSyncSafe(

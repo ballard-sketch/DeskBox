@@ -105,6 +105,14 @@ public interface ISettingsHotkeyActions
 
     void RefreshClipboardHotkeyRegistration() { }
 
+    // ── Desktop overview hotkey ─────────────────────────────────────
+
+    /// <summary>The saved shortcut; a zero key means none.</summary>
+    GlobalHotkeyGesture GetOverviewHotkey() => default;
+
+    /// <summary>Registers and saves it; false when another program holds it.</summary>
+    bool TryApplyOverviewHotkey(GlobalHotkeyGesture gesture) => false;
+
     /// <summary>
     /// Applies the desktop double-click toggle through the live service,
     /// falling back to persisting the preference when no service exists.

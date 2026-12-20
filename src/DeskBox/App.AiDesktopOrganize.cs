@@ -83,8 +83,18 @@ public partial class App
         _ = _overviewHotkey.Apply(store.OverviewHotkeyModifiers, store.OverviewHotkeyKey);
     }
 
+    private GlobalHotkeyGesture ReadOverviewHotkey()
+    {
+        AiOrganizeSettingsStore store = AiOrganizeSettingsStore.Current;
+        return new GlobalHotkeyGesture(
+            (HotkeyModifierKeys)store.OverviewHotkeyModifiers, store.OverviewHotkeyKey);
+    }
+
+    private bool ApplyOverviewHotkey(GlobalHotkeyGesture gesture) =>
+        TrySetOverviewHotkey((uint)gesture.Modifiers, gesture.VirtualKey);
+
     /// <summary>Registers and remembers a new shortcut; keeps the old one if refused.</summary>
-    internal bool TrySetOverviewHotkey(uint modifiers, int virtualKey)
+    private bool TrySetOverviewHotkey(uint modifiers, int virtualKey)
     {
         InitializeOverviewHotkey();
         AiOrganizeSettingsStore store = AiOrganizeSettingsStore.Current;

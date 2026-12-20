@@ -40,7 +40,9 @@ public partial class App
                 // silently no-opped.
                 searchHotkeyProvider: () => _searchHotkeyService,
                 clipboardHotkeyProvider: () => _clipboardHotkeyService,
-                onClipboardRuntimeReconcile: ReconcileClipboardFeatureRuntime),
+                onClipboardRuntimeReconcile: ReconcileClipboardFeatureRuntime,
+                readOverviewHotkey: ReadOverviewHotkey,
+                applyOverviewHotkey: ApplyOverviewHotkey),
             new InProcessSettingsDataActions(
                 QuickCaptureService ?? throw new InvalidOperationException("Quick Capture service is not initialized."),
                 LocalizationService,

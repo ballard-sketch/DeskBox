@@ -961,6 +961,31 @@
                                     Title="{Binding HotkeyText}" />
                                 <toolkit:SettingsCard
                                     HorizontalContentAlignment="Right"
+                                    svc:Localized.HeaderKey="AiOrganize.Hotkey.Label">
+                                    <toolkit:SettingsCard.HeaderIcon>
+                                        <FontIcon Glyph="&#xE80A;" />
+                                    </toolkit:SettingsCard.HeaderIcon>
+                                    <StackPanel Spacing="4">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBox
+                                                Width="220"
+                                                IsReadOnly="True"
+                                                Loaded="OverviewHotkeyBox_Loaded"
+                                                PreviewKeyDown="OverviewHotkeyBox_PreviewKeyDown"
+                                                svc:Localized.AutomationNameKey="AiOrganize.Hotkey.Label"
+                                                svc:Localized.PlaceholderKey="AiOrganize.Hotkey.Placeholder" />
+                                            <Button
+                                                Click="OverviewHotkeyClearButton_Click"
+                                                svc:Localized.Key="AiOrganize.Hotkey.Clear" />
+                                        </StackPanel>
+                                        <TextBlock
+                                            TextWrapping="Wrap"
+                                            Visibility="Collapsed"
+                                            svc:Localized.Key="AiOrganize.Hotkey.Failed" />
+                                    </StackPanel>
+                                </toolkit:SettingsCard>
+                                <toolkit:SettingsCard
+                                    HorizontalContentAlignment="Right"
                                     svc:Localized.DescriptionKey="Settings.DesktopDoubleClick.Description"
                                     svc:Localized.HeaderKey="Settings.DesktopDoubleClick.Title"
                                     svc:InfoTip.TitleKey="Settings.DesktopDoubleClick.InfoTip.Title"

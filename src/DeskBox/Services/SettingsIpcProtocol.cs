@@ -79,6 +79,10 @@ public static class SettingsIpcMethods
     public const string SearchHotkeyApplyActivation = "search-hotkey.apply-activation";
     public const string SearchHotkeyRefreshRegistration = "search-hotkey.refresh-registration";
 
+    // ── Desktop overview hotkey facade ──────────────────────────────
+    public const string OverviewHotkeyState = "overview-hotkey.state";
+    public const string OverviewHotkeyApply = "overview-hotkey.apply";
+
     // ── Clipboard hotkey facade ─────────────────────────────────────
     public const string ClipboardHotkeyState = "clipboard-hotkey.state";
     public const string ClipboardHotkeySetEnabled = "clipboard-hotkey.set-enabled";

@@ -707,7 +707,9 @@ public partial class App
             SettingsService,
             searchHotkeyProvider: () => _searchHotkeyService,
             clipboardHotkeyProvider: () => _clipboardHotkeyService,
-            onClipboardRuntimeReconcile: ReconcileClipboardFeatureRuntime);
+            onClipboardRuntimeReconcile: ReconcileClipboardFeatureRuntime,
+            readOverviewHotkey: ReadOverviewHotkey,
+            applyOverviewHotkey: ApplyOverviewHotkey);
         if (!_inProcessFallbackPersistenceSubscribed)
         {
             _inProcessFallbackPersistenceSubscribed = true;

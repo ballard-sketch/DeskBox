@@ -174,8 +174,6 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         statusRow.Children.Add(_progressRing);
         statusRow.Children.Add(_statusText);
 
-        var hotkeyRow = CreateHotkeyRow();
-
         var privacyNote = new TextBlock
         {
             Text = _loc.T("AiOrganize.Privacy.Note"),
@@ -197,7 +195,6 @@ public sealed partial class AiDesktopOrganizeWindow : Window
         _hideDesktopBox.IsChecked = false;
         panel.Children.Add(_organizeButton);
         panel.Children.Add(secondaryRow);
-        panel.Children.Add(hotkeyRow);
         panel.Children.Add(privacyNote);
 
         _setupPanel = panel;

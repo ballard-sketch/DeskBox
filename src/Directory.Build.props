@@ -2,10 +2,10 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
-    <Version>1.6.4.5</Version>
-    <AssemblyVersion>1.6.4.5</AssemblyVersion>
-    <FileVersion>1.6.4.5</FileVersion>
-    <InformationalVersion>1.6.4.5</InformationalVersion>
+    <Version>1.6.4.6</Version>
+    <AssemblyVersion>1.6.4.6</AssemblyVersion>
+    <FileVersion>1.6.4.6</FileVersion>
+    <InformationalVersion>1.6.4.6</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <PublishSingleFile>false</PublishSingleFile>
     <MetricsSupport>false</MetricsSupport>

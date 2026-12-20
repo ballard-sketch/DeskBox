@@ -260,14 +260,14 @@ public sealed class SettingsWindowNativeShellTests : IDisposable
         string fileWidgetXaml = File.ReadAllText(
             TestPaths.FromRepository("src/DeskBox/Views/SettingsSections/FileWidgetSettingsSection.xaml"));
 
-        // The performance preset is inline. The AI configuration page remains
-        // routable without a provider selector below the widget list.
+        // The performance preset is inline. General also carries the entry
+        // card for the AI configuration page.
         int generalStart = settingsWindowXaml.IndexOf("x:Name=\"GeneralSection\"", StringComparison.Ordinal);
         string generalSlice = settingsWindowXaml[generalStart..settingsWindowXaml.IndexOf("<ContentDialog", generalStart, StringComparison.Ordinal)];
         Assert.Matches(
             new Regex("<toolkit:SettingsCard(?:(?!>).)*?x:Name=\"PerformanceInlineCard\"(?:(?!>).)*?svc:Localized\\.HeaderKey=\"Settings\\.Performance\\.Mode\\.Title\"", RegexOptions.Singleline),
             generalSlice);
-        Assert.DoesNotContain("Tag=\"AiSettings\"", settingsWindowXaml, StringComparison.Ordinal);
+        Assert.Contains("Tag=\"AiSettings\"", generalSlice, StringComparison.Ordinal);
         Assert.Contains("x:Key=\"AiSettingsSectionTemplate\"", settingsWindowXaml, StringComparison.Ordinal);
         Assert.DoesNotContain("Settings.Performance.MoreSettings", generalSlice, StringComparison.Ordinal);
 

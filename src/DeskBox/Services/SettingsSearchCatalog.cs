@@ -15,6 +15,7 @@ internal static class SettingsSearchCatalog
         new("General", "Settings.AutoStart.Health", null),
         new("General", "Settings.SilentStartup.Title", "Settings.SilentStartup.Description"),
         new("General", "Settings.Performance.Mode.Title", "Settings.Performance.Description"),
+        new("General", "Settings.Nav.AiSettings", null),
         new("General", "Settings.Onboarding.Title", "Settings.Onboarding.Description"),
         new("General", "Settings.About.StoreSupportTitle", null),
         new("Appearance", "Display.Material.BatterySaver.Title", "Display.Material.BatterySaver.Body"),

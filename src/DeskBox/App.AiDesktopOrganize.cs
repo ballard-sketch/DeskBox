@@ -1,3 +1,4 @@
+using DeskBox.Models;
 using DeskBox.Platform;
 using DeskBox.Services;
 using DeskBox.Services.DesktopOrganization;

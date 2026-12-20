@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "Von KI einrichten lassen",
+  "DesktopOrganization.Rules.AiApply": "Markierte Regeln anwenden",
+  "DesktopOrganization.Rules.AiNothing": "Keine neuen Regeln: kein passendes Widget oder bereits eingerichtet.",
   "AiOrganize.Hotkey.Label": "Kürzel für die Desktop-Übersicht",
   "AiOrganize.Hotkey.Placeholder": "Klicken und Tasten drücken",
   "AiOrganize.Hotkey.Clear": "Löschen",

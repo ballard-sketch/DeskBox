@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "Laisser l’IA configurer",
+  "DesktopOrganization.Rules.AiApply": "Appliquer les règles cochées",
+  "DesktopOrganization.Rules.AiNothing": "Aucune nouvelle règle : pas de widget adapté ou déjà configuré.",
   "AiOrganize.Hotkey.Label": "Raccourci de la vue d’ensemble",
   "AiOrganize.Hotkey.Placeholder": "Cliquer puis appuyer",
   "AiOrganize.Hotkey.Clear": "Effacer",

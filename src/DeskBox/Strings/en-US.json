@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "Let AI set this up",
+  "DesktopOrganization.Rules.AiApply": "Apply checked rules",
+  "DesktopOrganization.Rules.AiNothing": "No new rules: no existing widget fits, or they are already set. Create a suitable widget first.",
   "AiOrganize.Hotkey.Label": "Desktop overview shortcut",
   "AiOrganize.Hotkey.Placeholder": "Click, then press keys",
   "AiOrganize.Hotkey.Clear": "Clear",

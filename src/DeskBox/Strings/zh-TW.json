@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "AI 幫我設定",
+  "DesktopOrganization.Rules.AiApply": "套用勾選的規則",
+  "DesktopOrganization.Rules.AiNothing": "沒有可新增的規則：現有格子沒有合適的，或已設定好。",
   "AiOrganize.Hotkey.Label": "桌面總覽快速鍵",
   "AiOrganize.Hotkey.Placeholder": "點這裡，按下組合鍵",
   "AiOrganize.Hotkey.Clear": "清除",

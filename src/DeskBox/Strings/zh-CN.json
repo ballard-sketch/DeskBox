@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "AI 帮我设置",
+  "DesktopOrganization.Rules.AiApply": "应用勾选的规则",
+  "DesktopOrganization.Rules.AiNothing": "没有可以新增的规则：现有格子里没有合适的，或已经设置好了。可以先建好对应的格子。",
   "AiOrganize.Hotkey.Label": "桌面总览快捷键",
   "AiOrganize.Hotkey.Placeholder": "点这里，按下组合键",
   "AiOrganize.Hotkey.Clear": "清除",

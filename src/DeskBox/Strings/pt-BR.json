@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "Configurar com IA",
+  "DesktopOrganization.Rules.AiApply": "Aplicar regras marcadas",
+  "DesktopOrganization.Rules.AiNothing": "Nenhuma regra nova: nenhum widget serve ou já estão configuradas.",
   "AiOrganize.Hotkey.Label": "Atalho da visão geral",
   "AiOrganize.Hotkey.Placeholder": "Clique e pressione",
   "AiOrganize.Hotkey.Clear": "Limpar",

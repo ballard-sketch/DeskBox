@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "Настроить с помощью ИИ",
+  "DesktopOrganization.Rules.AiApply": "Применить отмеченные",
+  "DesktopOrganization.Rules.AiNothing": "Новых правил нет: подходящего виджета нет или всё уже настроено.",
   "AiOrganize.Hotkey.Label": "Клавиши обзора рабочего стола",
   "AiOrganize.Hotkey.Placeholder": "Щёлкните и нажмите клавиши",
   "AiOrganize.Hotkey.Clear": "Очистить",

@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "AI に設定してもらう",
+  "DesktopOrganization.Rules.AiApply": "選んだルールを適用",
+  "DesktopOrganization.Rules.AiNothing": "追加できるルールはありません。",
   "AiOrganize.Hotkey.Label": "デスクトップ一覧のショートカット",
   "AiOrganize.Hotkey.Placeholder": "クリックしてキーを押す",
   "AiOrganize.Hotkey.Clear": "クリア",

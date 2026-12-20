@@ -186,6 +186,11 @@
 
             <!-- View 1 (Default): By File Type — 7 clean rows + ToolTip extensions + ComboBox target -->
             <StackPanel x:Name="ByTypeRulesPanel" Spacing="4">
+                <Button
+                    HorizontalAlignment="Left"
+                    Click="AiSuggestRulesButton_Click"
+                    svc:Localized.Key="DesktopOrganization.Rules.AiSuggest" />
+
                 <StackPanel x:Name="CategoryMappingCards" Spacing="4" />
 
                 <toolkit:SettingsExpander

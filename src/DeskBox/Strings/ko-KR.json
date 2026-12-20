@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "AI로 설정",
+  "DesktopOrganization.Rules.AiApply": "선택한 규칙 적용",
+  "DesktopOrganization.Rules.AiNothing": "추가할 규칙이 없습니다.",
   "AiOrganize.Hotkey.Label": "모아보기 단축키",
   "AiOrganize.Hotkey.Placeholder": "클릭 후 키 입력",
   "AiOrganize.Hotkey.Clear": "지우기",

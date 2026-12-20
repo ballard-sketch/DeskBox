@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "AI দিয়ে সেট করুন",
+  "DesktopOrganization.Rules.AiApply": "নির্বাচিত নিয়ম প্রয়োগ",
+  "DesktopOrganization.Rules.AiNothing": "নতুন কোনো নিয়ম নেই।",
   "AiOrganize.Hotkey.Label": "ওভারভিউ শর্টকাট",
   "AiOrganize.Hotkey.Placeholder": "ক্লিক করে কী চাপুন",
   "AiOrganize.Hotkey.Clear": "মুছুন",

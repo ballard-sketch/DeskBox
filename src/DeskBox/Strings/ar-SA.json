@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "دع الذكاء الاصطناعي يضبطها",
+  "DesktopOrganization.Rules.AiApply": "تطبيق القواعد المحددة",
+  "DesktopOrganization.Rules.AiNothing": "لا توجد قواعد جديدة: لا توجد أداة مناسبة أو أنها مضبوطة.",
   "AiOrganize.Hotkey.Label": "اختصار النظرة العامة",
   "AiOrganize.Hotkey.Placeholder": "انقر ثم اضغط المفاتيح",
   "AiOrganize.Hotkey.Clear": "مسح",

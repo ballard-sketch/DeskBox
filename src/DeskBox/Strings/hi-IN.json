@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "AI से सेट करें",
+  "DesktopOrganization.Rules.AiApply": "चुने नियम लागू करें",
+  "DesktopOrganization.Rules.AiNothing": "कोई नया नियम नहीं: उपयुक्त विजेट नहीं है या पहले से सेट है।",
   "AiOrganize.Hotkey.Label": "अवलोकन का शॉर्टकट",
   "AiOrganize.Hotkey.Placeholder": "क्लिक कर कुंजियाँ दबाएँ",
   "AiOrganize.Hotkey.Clear": "हटाएँ",

@@ -1,4 +1,7 @@
 {
+  "DesktopOrganization.Rules.AiSuggest": "Yapay zekâ ayarlasın",
+  "DesktopOrganization.Rules.AiApply": "İşaretli kuralları uygula",
+  "DesktopOrganization.Rules.AiNothing": "Yeni kural yok: uygun pencere öğesi yok veya zaten ayarlı.",
   "AiOrganize.Hotkey.Label": "Genel görünüm kısayolu",
   "AiOrganize.Hotkey.Placeholder": "Tıklayıp tuşlara basın",
   "AiOrganize.Hotkey.Clear": "Temizle",
